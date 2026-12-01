@@ -9,6 +9,7 @@ import { occupations, searchOccupations, getOccupationByName } from '@/data/occu
 import { archetypes, getArchetypeById } from '@/data/archetypes';
 import { pulpTalents, getTalentById } from '@/data/pulpTalents';
 import OccupationSkillsModal from './OccupationSkillsModal';
+import SovietBadge from './SovietBadge';
 import WeaponSelectorModal from './WeaponSelectorModal';
 import BookSheetModal from './BookSheetModal';
 import ArchetypeSelectorModal from './ArchetypeSelectorModal';
@@ -922,7 +923,20 @@ export default function CharacterSheet({ initialData, characterId: initialCharac
                                             </button>
                                         </div>
                                         {character.basicInfo.occupation && getOccupationByName(character.basicInfo.occupation) && (
-                                            <div className={styles.occupationInfo}>
+                                            <div
+                                                className={styles.occupationInfo}
+                                                style={getOccupationByName(character.basicInfo.occupation)!.isSoviet ? { borderLeft: '3px solid #991b1b' } : undefined}
+                                            >
+                                                {getOccupationByName(character.basicInfo.occupation)!.isSoviet && (
+                                                    <div style={{ marginBottom: '6px' }}>
+                                                        <SovietBadge label="Especial da Campanha · NKVD / URSS" />
+                                                    </div>
+                                                )}
+                                                {getOccupationByName(character.basicInfo.occupation)!.description && (
+                                                    <div style={{ fontStyle: 'italic', marginBottom: '6px', color: 'var(--ink)' }}>
+                                                        {getOccupationByName(character.basicInfo.occupation)!.description}
+                                                    </div>
+                                                )}
                                                 <div><strong>Pontos de Perícia:</strong> {character.occupationSkillPoints} ({getOccupationByName(character.basicInfo.occupation)!.skillPoints})</div>
                                                 <div><strong>Nível de Crédito:</strong> {getOccupationByName(character.basicInfo.occupation)!.creditRating}</div>
                                                 <div><strong>Perícias da Ocupação (8):</strong> {[
@@ -1581,8 +1595,11 @@ export default function CharacterSheet({ initialData, characterId: initialCharac
                                         <span className={styles.helpBadge}>?</span>
                                     </span>
                                     {character.basicInfo.occupation && (
-                                        <span style={{ fontSize: '13px', color: 'var(--mute)', fontWeight: 400, marginLeft: '8px', textTransform: 'none' }}>
-                                            — {character.basicInfo.occupation}
+                                        <span style={{ fontSize: '13px', color: 'var(--mute)', fontWeight: 400, marginLeft: '8px', textTransform: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                                            <span>— {character.basicInfo.occupation}</span>
+                                            {getOccupationByName(character.basicInfo.occupation)?.isSoviet && (
+                                                <SovietBadge compact label="URSS" />
+                                            )}
                                         </span>
                                     )}
                                 </h2>
@@ -2427,8 +2444,17 @@ export default function CharacterSheet({ initialData, characterId: initialCharac
                                         className={`${styles.occupationCard} ${character.basicInfo.occupation === occ.name ? styles.occupationCardSelected : ''
                                             }`}
                                         onClick={() => handleOccupationSelect(occ.name)}
+                                        style={occ.isSoviet ? { borderColor: '#991b1b', background: 'rgba(153, 27, 27, 0.04)' } : undefined}
                                     >
-                                        <h3 className={styles.occupationCardTitle}>{occ.name}</h3>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '6px' }}>
+                                            <h3 className={styles.occupationCardTitle} style={{ margin: 0 }}>{occ.name}</h3>
+                                            {occ.isSoviet && <SovietBadge compact label="URSS" />}
+                                        </div>
+                                        {occ.description && (
+                                            <p style={{ fontSize: '12px', fontStyle: 'italic', color: '#4a453f', margin: '0 0 8px 0', lineHeight: 1.35 }}>
+                                                {occ.description}
+                                            </p>
+                                        )}
                                         <div className={styles.occupationCardDetails}>
                                             <div className={styles.occupationCardRow}>
                                                 <span className={styles.occupationCardLabel}>Pontos de Perícia:</span>

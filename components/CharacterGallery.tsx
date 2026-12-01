@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { Zap } from 'lucide-react';
 import { getAllCharacters, deleteCharacter } from '@/utils/storage';
 import { ENABLE_PULP_MODE } from '@/types/character';
+import { getOccupationByName } from '@/data/occupations';
+import SovietBadge from './SovietBadge';
 import styles from '@/app/page.module.css';
 
 interface GalleryItem {
@@ -130,8 +132,11 @@ export default function CharacterGallery({ serverCharacters }: { serverCharacter
                                                 <span style={{ color: '#b91c1c' }}><strong>Arq.:</strong> {data.archetype}</span>
                                             </p>
                                         )}
-                                        <p className={styles.cardRow}>
+                                        <p className={styles.cardRow} style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
                                             <span><strong>Ocup.:</strong> {data.basicInfo?.occupation || 'Desconhecido'}</span>
+                                            {data.basicInfo?.occupation && getOccupationByName(data.basicInfo.occupation)?.isSoviet && (
+                                                <SovietBadge compact label="URSS" />
+                                            )}
                                         </p>
                                         <p className={styles.cardRow}>
                                             <span><strong>Idade:</strong> {data.basicInfo?.age || '?'} anos</span>

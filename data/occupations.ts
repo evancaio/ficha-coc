@@ -14,6 +14,8 @@ export interface Occupation {
     suggestedSkills: string[]; // Perícias obrigatórias fixas da ocupação
     skillChoices?: SkillChoice[]; // Escolhas estruturadas da ocupação
     era?: 'classic' | 'pulp';
+    isSoviet?: boolean; // Ocupação exclusiva da Campanha Soviética / NKVD
+    description?: string; // Descrição temática da ocupação
 }
 
 export const INTERPERSONAL_OPTIONS = [
@@ -86,6 +88,18 @@ export const occupations: Occupation[] = [
         skillChoices: [
             { count: 1, options: INTERPERSONAL_OPTIONS, description: "1 perícia interpessoal" }
         ]
+    },
+    {
+        name: "Agente Infiltrado (Seksot)",
+        skillPoints: "EDU × 2 + APA × 2",
+        creditRating: "10–45",
+        suggestedSkills: ["Arte e Ofício (Atuação)", "Disfarce", "Escutar", "Falsificação", "Furtividade", "Psicologia"],
+        skillChoices: [
+            { count: 1, options: INTERPERSONAL_OPTIONS, description: "1 perícia interpessoal" },
+            { count: 1, options: ["Língua (Outra)", "Armas de Fogo (Pistolas)"], description: "Língua (Outra) ou Armas de Fogo (Pistolas)" }
+        ],
+        isSoviet: true,
+        description: "Operativo à paisana do NKVD, da inteligência militar (GRU) ou colaborador secreto infiltrado em mercados negros, círculos emigrados, igrejas subterrâneas e células suspeitas."
     },
     {
         name: "Agricultor",
@@ -337,6 +351,18 @@ export const occupations: Occupation[] = [
             { count: 1, options: INTERPERSONAL_OPTIONS, description: "1 perícia interpessoal" },
             { count: 1, options: [], description: "1 outra perícia qualquer" }
         ]
+    },
+    {
+        name: "Comissário Político (Politruk)",
+        skillPoints: "EDU × 2 + (APA × 2 ou POD × 2)",
+        creditRating: "25–60",
+        suggestedSkills: ["Armas de Fogo (Pistolas)", "História", "Intimidação", "Língua (Nativa)", "Persuasão", "Psicologia"],
+        skillChoices: [
+            { count: 1, options: ["Cavalgar", "Sobrevivência"], description: "Cavalgar ou Sobrevivência" },
+            { count: 1, options: [], description: "1 outra perícia qualquer" }
+        ],
+        isSoviet: true,
+        description: "Oficial ideológico destacado pelo Partido para manter a moral, a disciplina e a ortodoxia política em pelotões do Exército Vermelho ou expedições científicas isoladas."
     },
     {
         name: "Contador",
@@ -890,6 +916,17 @@ export const occupations: Occupation[] = [
         ]
     },
     {
+        name: "Operativo da Segurança do Estado (Chekista)",
+        skillPoints: "EDU × 2 + (DES × 2 ou FOR × 2)",
+        creditRating: "20–50",
+        suggestedSkills: ["Armas de Fogo (Pistolas)", "Direito", "Encontrar", "Escutar", "Furtividade", "Lutar (Briga)", "Psicologia"],
+        skillChoices: [
+            { count: 1, options: INTERPERSONAL_OPTIONS, description: "1 perícia interpessoal" }
+        ],
+        isSoviet: true,
+        description: "Agente de campo da Diretoria Principal de Segurança do Estado (GUGB/NKVD), encarregado de contrainteligência, vigilância noturna, prisões furtivas e caça a sabotadores ou seitas clandestinas."
+    },
+    {
         name: "Parapsicólogo",
         skillPoints: "EDU × 4",
         creditRating: "9–30",
@@ -1092,14 +1129,26 @@ export const occupations: Occupation[] = [
     }
 ];
 
-// Função para filtrar ocupações por nome
+// Função para filtrar ocupações por nome (coloca as especiais da campanha soviética no topo)
 export function searchOccupations(query: string): Occupation[] {
-    if (!query) return occupations;
+    const filtered = !query
+        ? occupations
+        : (() => {
+            const lowerQuery = query.toLowerCase();
+            const isSearchingSovietKeywords = ['nkvd', 'gru', 'urss', 'soviet', 'soviét', 'campanha', 'partido', 'kgb', 'ogpu', 'cheka'].some(k => lowerQuery.includes(k));
+            return occupations.filter(occ =>
+                occ.name.toLowerCase().includes(lowerQuery) ||
+                (occ.description && occ.description.toLowerCase().includes(lowerQuery)) ||
+                (isSearchingSovietKeywords && occ.isSoviet)
+            );
+        })();
 
-    const lowerQuery = query.toLowerCase();
-    return occupations.filter(occ =>
-        occ.name.toLowerCase().includes(lowerQuery)
-    );
+    return [...filtered].sort((a, b) => {
+        if (Boolean(a.isSoviet) !== Boolean(b.isSoviet)) {
+            return a.isSoviet ? -1 : 1;
+        }
+        return a.name.localeCompare(b.name, 'pt-BR');
+    });
 }
 
 // Função para obter ocupação por nome exato

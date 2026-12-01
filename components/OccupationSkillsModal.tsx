@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { Lock, Unlock, Check, ShieldAlert } from 'lucide-react';
 import { Occupation } from '@/data/occupations';
 import { skills, skillCategories, getSkillBaseValue } from '@/data/skills';
+import SovietBadge from './SovietBadge';
 import styles from './SkillSelectorModal.module.css';
 
 interface OccupationSkillsModalProps {
@@ -233,6 +234,7 @@ export default function OccupationSkillsModal({
                     <div>
                         <h2 style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                             <span>Perícias Ocupacionais{occupation ? ` — ${occupation.name}` : ''}</span>
+                            {occupation?.isSoviet && <SovietBadge label="Campanha URSS" />}
                         </h2>
                         <p className={styles.description}>
                             {effectiveFreeMode
