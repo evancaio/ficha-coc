@@ -1,14 +1,14 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { Character, Characteristics, BasicInfo, Backstory, DerivedStats, GameMode, Archetype } from '@/types/character';
+import { Character, Characteristics, BasicInfo, Backstory, DerivedStats, GameMode, Archetype, Skill, ENABLE_PULP_MODE } from '@/types/character';
 import { calculateDerivedStats, calculateOccupationPoints, calculatePersonalInterestPoints, calculateOccupationPointsFromFormula, calculateArchetypePoints } from '@/utils/calculations';
 import { saveCharacter, getCurrentCharacter, loadCharacter } from '@/utils/storage';
-import { skills, getSkillBaseValue } from '@/data/skills';
+import { skills, getSkillBaseValue, skillNeedsSpecializationInput } from '@/data/skills';
 import { occupations, searchOccupations, getOccupationByName } from '@/data/occupations';
 import { archetypes, getArchetypeById } from '@/data/archetypes';
 import { pulpTalents, getTalentById } from '@/data/pulpTalents';
-import SkillSelectorModal from './SkillSelectorModal';
+import OccupationSkillsModal from './OccupationSkillsModal';
 import WeaponSelectorModal from './WeaponSelectorModal';
 import BookSheetModal from './BookSheetModal';
 import ArchetypeSelectorModal from './ArchetypeSelectorModal';
@@ -43,7 +43,9 @@ export default function CharacterSheet({ initialData, characterId: initialCharac
     const [characterId, setCharacterId] = useState<string | undefined>(initialCharacterId);
     const [isSaving, setIsSaving] = useState(false);
 
-    const defaultMode: GameMode = initialData?.gameMode || (initialData?.archetype ? 'pulp' : initialMode) || 'classic';
+    const defaultMode: GameMode = ENABLE_PULP_MODE
+        ? (initialData?.gameMode || (initialData?.archetype ? 'pulp' : initialMode) || 'classic')
+        : 'classic';
 
     const [character, setCharacter] = useState<Character>(initialData || {
         basicInfo: {
@@ -207,12 +209,72 @@ export default function CharacterSheet({ initialData, characterId: initialCharac
     };
 
 
+    // Garante que todas as perícias base de skills.ts e especializações dinâmicas existam no array de perícias da ficha
+    const syncCharacterSkillsList = (existingSkills: Skill[], requiredNames: string[], chars: Characteristics): Skill[] => {
+        const result = existingSkills.slice();
+        const existingSet = new Set(result.map(s => s.name));
+
+        // 1. Mesclar perícias base novas (ex: Antropologia, Arqueologia, Ciência (Outra))
+        for (const def of skills) {
+            if (!existingSet.has(def.name)) {
+                result.push({
+                    name: def.name,
+                    baseValue: getSkillBaseValue(def.name, chars),
+                    occupationPoints: 0,
+                    personalPoints: 0,
+                    archetypePoints: 0
+                });
+                existingSet.add(def.name);
+            }
+        }
+
+        // 2. Criar entradas para especializações dinâmicas (ex: Arte e Ofício (Agricultura), Pilotar (Aeronaves), Língua (Outra) #2)
+        for (const reqName of requiredNames) {
+            if (!existingSet.has(reqName)) {
+                result.push({
+                    name: reqName,
+                    baseValue: getSkillBaseValue(reqName, chars),
+                    occupationPoints: 0,
+                    personalPoints: 0,
+                    archetypePoints: 0
+                });
+                existingSet.add(reqName);
+            }
+        }
+
+        return result;
+    };
+
+    const resolveLoadedCharacter = (raw: Character, fallbackMode: GameMode): Character => {
+        const effectiveMode: GameMode = ENABLE_PULP_MODE
+            ? (raw.gameMode || (raw.archetype ? 'pulp' : fallbackMode))
+            : 'classic';
+        const syncedSkills = syncCharacterSkillsList(
+            raw.skills || [],
+            raw.selectedOccupationSkills || [],
+            raw.characteristics
+        );
+        const recalculated = calculateDerivedStats(raw.characteristics, effectiveMode);
+        const wasAtFullHp = raw.derivedStats.currentHP === undefined || raw.derivedStats.currentHP >= raw.derivedStats.HP;
+        const adjustedDerived: DerivedStats = {
+            ...raw.derivedStats,
+            HP: recalculated.HP,
+            currentHP: wasAtFullHp
+                ? recalculated.HP
+                : Math.min(raw.derivedStats.currentHP!, recalculated.HP)
+        };
+
+        return {
+            ...raw,
+            derivedStats: adjustedDerived,
+            skills: syncedSkills,
+            gameMode: effectiveMode
+        };
+    };
+
     useEffect(() => {
         if (initialData) {
-            setCharacter({
-                ...initialData,
-                gameMode: initialData.gameMode || (initialData.archetype ? 'pulp' : defaultMode)
-            });
+            setCharacter(resolveLoadedCharacter(initialData, defaultMode));
             setHasLoadedInitial(true);
             return;
         }
@@ -223,20 +285,14 @@ export default function CharacterSheet({ initialData, characterId: initialCharac
         if (initialCharacterId) {
             const loaded = loadCharacter(initialCharacterId);
             if (loaded) {
-                setCharacter({
-                    ...loaded,
-                    gameMode: loaded.gameMode || (loaded.archetype ? 'pulp' : 'classic')
-                });
+                setCharacter(resolveLoadedCharacter(loaded, 'classic'));
                 setHasLoadedInitial(true);
                 return;
             }
         }
         const saved = getCurrentCharacter();
         if (saved) {
-            setCharacter({
-                ...saved,
-                gameMode: saved.gameMode || (saved.archetype ? 'pulp' : 'classic')
-            });
+            setCharacter(resolveLoadedCharacter(saved, 'classic'));
         }
         setHasLoadedInitial(true);
     }, [initialData, initialCharacterId, isNew, defaultMode]);
@@ -374,24 +430,25 @@ export default function CharacterSheet({ initialData, characterId: initialCharac
 
         if (!suggestedSkills.includes('Nível de Crédito')) suggestedSkills.push('Nível de Crédito');
 
-        // Update or add the 'Nível de Crédito' skill in the character.skills list
-        const updatedSkills = character.skills.slice();
-        const creditIdx = updatedSkills.findIndex(s => s.name === 'Nível de Crédito');
-        if (creditIdx >= 0) {
-            // Move the minimum credit into occupationPoints so the Ocupacional field shows the value
-            updatedSkills[creditIdx] = { ...updatedSkills[creditIdx], baseValue: 0, occupationPoints: minCredit, personalPoints: 0, minOccupationPoints: minCredit };
-        } else {
-            // Add as occupational points (base 0) so it appears prefilled in Ocupacional
-            updatedSkills.push({ name: 'Nível de Crédito', baseValue: 0, occupationPoints: minCredit, personalPoints: 0, minOccupationPoints: minCredit });
-        }
+        // Update or add the 'Nível de Crédito' skill and ensure any specialized occupation skills exist in character.skills
+        const syncedSkills = syncCharacterSkillsList(character.skills, suggestedSkills, character.characteristics).map(s => {
+            if (s.name === 'Nível de Crédito') {
+                return { ...s, baseValue: 0, occupationPoints: minCredit, personalPoints: 0, minOccupationPoints: minCredit };
+            }
+            // Limpa pontos ocupacionais de perícias da ocupação anterior que não estão na nova ocupação
+            if (!suggestedSkills.includes(s.name)) {
+                return { ...s, occupationPoints: 0, minOccupationPoints: undefined };
+            }
+            return s;
+        });
 
         setCharacter({
             ...character,
             basicInfo: { ...character.basicInfo, occupation: occupationName },
             occupationSkillPoints: newOccPoints,
             occupationPointsChoice: occChoice,
-            selectedOccupationSkills: suggestedSkills, // Auto-fill with suggested skills
-            skills: updatedSkills
+            selectedOccupationSkills: suggestedSkills, // Preenche perícias obrigatórias fixas + Nível de Crédito
+            skills: syncedSkills
         });
 
         setOccupationSearch('');
@@ -439,9 +496,21 @@ export default function CharacterSheet({ initialData, characterId: initialCharac
     };
 
     const handleSelectOccupationSkills = (skillNames: string[]) => {
+        const finalSelection = skillNames.includes('Nível de Crédito')
+            ? skillNames
+            : [...skillNames, 'Nível de Crédito'];
+
+        const syncedSkills = syncCharacterSkillsList(character.skills, finalSelection, character.characteristics).map(s => {
+            if (s.name !== 'Nível de Crédito' && !finalSelection.includes(s.name) && s.occupationPoints > 0) {
+                return { ...s, occupationPoints: 0 };
+            }
+            return s;
+        });
+
         setCharacter({
             ...character,
-            selectedOccupationSkills: skillNames
+            selectedOccupationSkills: finalSelection,
+            skills: syncedSkills
         });
     };
 
@@ -652,7 +721,7 @@ export default function CharacterSheet({ initialData, characterId: initialCharac
     };
 
     const isArchetypeSkill = (skillName: string): boolean => {
-        if (character.gameMode !== 'pulp' || !character.archetype) return false;
+        if (!ENABLE_PULP_MODE || character.gameMode !== 'pulp' || !character.archetype) return false;
         const arch = archetypes.find(a => 
             a.name.toLowerCase() === character.archetype?.toLowerCase() ||
             a.id.toLowerCase() === character.archetype?.toLowerCase()
@@ -682,8 +751,7 @@ export default function CharacterSheet({ initialData, characterId: initialCharac
     };
 
     const isSpecializationSkill = (skillName: string) => {
-        const def = skills.find(s => s.name === skillName);
-        return Boolean(def?.requiresSpecialization) || skillName.includes('Arte e Ofício') || skillName.includes('Língua');
+        return skillNeedsSpecializationInput(skillName);
     };
 
     const updateDerivedStats = (field: keyof DerivedStats, value: number) => {
@@ -710,20 +778,22 @@ export default function CharacterSheet({ initialData, characterId: initialCharac
             if (lower.includes('metralh') || lower.includes('mt')) canonicalCandidates.push('Armas de Fogo (Metralhadoras)');
         }
 
+        const isPulp = ENABLE_PULP_MODE && character.gameMode === 'pulp';
+
         // always try exact match first
         const exact = character.skills.find(s => s.name === skillName);
-        if (exact) return (typeof exact.baseValue === 'number' ? exact.baseValue : 0) + exact.occupationPoints + exact.personalPoints + (exact.archetypePoints || 0);
+        if (exact) return (typeof exact.baseValue === 'number' ? exact.baseValue : 0) + exact.occupationPoints + exact.personalPoints + (isPulp ? (exact.archetypePoints || 0) : 0);
 
         // try canonical candidates
         for (const cand of canonicalCandidates) {
             const found = character.skills.find(s => s.name === cand);
-            if (found) return (typeof found.baseValue === 'number' ? found.baseValue : 0) + found.occupationPoints + found.personalPoints + (found.archetypePoints || 0);
+            if (found) return (typeof found.baseValue === 'number' ? found.baseValue : 0) + found.occupationPoints + found.personalPoints + (isPulp ? (found.archetypePoints || 0) : 0);
         }
 
         // fallback: fuzzy match by normalized name substring
         const targetNorm = normalize(skillName);
         const fuzzy = character.skills.find(s => normalize(s.name).includes(targetNorm) || targetNorm.includes(normalize(s.name)));
-        if (fuzzy) return (typeof fuzzy.baseValue === 'number' ? fuzzy.baseValue : 0) + fuzzy.occupationPoints + fuzzy.personalPoints + (fuzzy.archetypePoints || 0);
+        if (fuzzy) return (typeof fuzzy.baseValue === 'number' ? fuzzy.baseValue : 0) + fuzzy.occupationPoints + fuzzy.personalPoints + (isPulp ? (fuzzy.archetypePoints || 0) : 0);
 
         return 0;
     };
@@ -855,10 +925,29 @@ export default function CharacterSheet({ initialData, characterId: initialCharac
                                             <div className={styles.occupationInfo}>
                                                 <div><strong>Pontos de Perícia:</strong> {character.occupationSkillPoints} ({getOccupationByName(character.basicInfo.occupation)!.skillPoints})</div>
                                                 <div><strong>Nível de Crédito:</strong> {getOccupationByName(character.basicInfo.occupation)!.creditRating}</div>
-                                                <div><strong>Perícias Sugeridas:</strong> {[
+                                                <div><strong>Perícias da Ocupação (8):</strong> {[
                                                     ...getOccupationByName(character.basicInfo.occupation)!.suggestedSkills,
                                                     ...(getOccupationByName(character.basicInfo.occupation)!.skillChoices?.map(c => c.description) || [])
                                                 ].join(', ')}</div>
+                                                {(() => {
+                                                    const occCount = character.selectedOccupationSkills.filter(s => s !== 'Nível de Crédito').length;
+                                                    const missingCount = Math.max(0, 8 - occCount);
+                                                    if (missingCount > 0) {
+                                                        return (
+                                                            <div style={{ marginTop: '8px' }}>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => setShowOccupationSkillsModal(true)}
+                                                                    className={styles.redButton}
+                                                                    style={{ fontSize: '11px', padding: '5px 10px' }}
+                                                                >
+                                                                    + Escolher {missingCount} Perícia(s) da Ocupação Restante(s)
+                                                                </button>
+                                                            </div>
+                                                        );
+                                                    }
+                                                    return null;
+                                                })()}
                                                 {occupationHasChoices(getOccupationByName(character.basicInfo.occupation)!.skillPoints) && (
                                                     <div style={{ marginTop: '8px' }}>
                                                         <div style={{ fontSize: '0.9rem', color: 'var(--color-sepia-medium)', marginBottom: '6px' }}>Escolha qual atributo usar para os pontos adicionais:</div>
@@ -1497,16 +1586,57 @@ export default function CharacterSheet({ initialData, characterId: initialCharac
                                         </span>
                                     )}
                                 </h2>
-                                {character.basicInfo.occupation && getOccupationByName(character.basicInfo.occupation)?.skillChoices && getOccupationByName(character.basicInfo.occupation)!.skillChoices!.length > 0 && (
-                                    <button
-                                        type="button"
-                                        className={styles.selectButton}
-                                        onClick={() => setShowOccupationSkillsModal(true)}
-                                    >
-                                        + Escolher Perícias Opcionais
-                                    </button>
-                                )}
+                                {character.basicInfo.occupation && (() => {
+                                    const occCount = character.selectedOccupationSkills.filter(s => s !== 'Nível de Crédito').length;
+                                    const missingCount = Math.max(0, 8 - occCount);
+                                    return (
+                                        <button
+                                            type="button"
+                                            className={missingCount > 0 ? styles.redButton : styles.selectButton}
+                                            onClick={() => setShowOccupationSkillsModal(true)}
+                                        >
+                                            {missingCount > 0
+                                                ? `+ Escolher Perícias Faltantes (${missingCount} restante${missingCount > 1 ? 's' : ''})`
+                                                : 'Configurar Perícias da Ocupação'}
+                                        </button>
+                                    );
+                                })()}
                             </div>
+                            {character.basicInfo.occupation && (() => {
+                                const occCount = character.selectedOccupationSkills.filter(s => s !== 'Nível de Crédito').length;
+                                const missingCount = Math.max(0, 8 - occCount);
+                                if (missingCount <= 0) return null;
+                                return (
+                                    <div style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'space-between',
+                                        gap: '10px',
+                                        flexWrap: 'wrap',
+                                        padding: '10px 14px',
+                                        marginBottom: '12px',
+                                        background: '#fef3c7',
+                                        border: '1.5px solid #92400e',
+                                        color: '#78350f',
+                                        fontSize: '13px'
+                                    }}>
+                                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                                            <AlertTriangle size={16} />
+                                            <span>
+                                                Sua ocupação possui <strong>{occCount} de 8 perícias</strong> definidas. Faltam <strong>{missingCount} escolha(s)</strong> da ocupação!
+                                            </span>
+                                        </span>
+                                        <button
+                                            type="button"
+                                            className={styles.redButton}
+                                            onClick={() => setShowOccupationSkillsModal(true)}
+                                            style={{ fontSize: '12px', padding: '5px 12px' }}
+                                        >
+                                            Completar Escolhas
+                                        </button>
+                                    </div>
+                                );
+                            })()}
                             {!character.basicInfo.occupation ? (
                                 <div style={{ textAlign: 'center', padding: '24px 16px', background: 'var(--field)', border: '1.5px dashed var(--ink)' }}>
                                     <p style={{ fontStyle: 'italic', color: 'var(--mute)', marginBottom: '12px', fontSize: '14px' }}>
@@ -1542,7 +1672,7 @@ export default function CharacterSheet({ initialData, characterId: initialCharac
                                         const totalValue = getSkillTotalValue(skillName);
                                         const needsSpec = isSpecializationSkill(skillName);
 
-                                        const isArch = isArchetypeSkill(skillName) || ((skill.archetypePoints || 0) > 0);
+                                        const isArch = ENABLE_PULP_MODE && character.gameMode === 'pulp' && (isArchetypeSkill(skillName) || ((skill.archetypePoints || 0) > 0));
 
                                         return (
                                             <div key={skillName} className={styles.skillRow}>
@@ -1732,8 +1862,9 @@ export default function CharacterSheet({ initialData, characterId: initialCharac
                                         if (personalSkillSort === 'name') {
                                             return a.name.localeCompare(b.name, 'pt-BR');
                                         }
-                                        const totalA = a.baseValue + a.occupationPoints + a.personalPoints + (a.archetypePoints || 0);
-                                        const totalB = b.baseValue + b.occupationPoints + b.personalPoints + (b.archetypePoints || 0);
+                                        const isPulp = ENABLE_PULP_MODE && character.gameMode === 'pulp';
+                                        const totalA = a.baseValue + a.occupationPoints + a.personalPoints + (isPulp ? (a.archetypePoints || 0) : 0);
+                                        const totalB = b.baseValue + b.occupationPoints + b.personalPoints + (isPulp ? (b.archetypePoints || 0) : 0);
                                         if (totalB !== totalA) return totalB - totalA;
                                         return a.name.localeCompare(b.name, 'pt-BR');
                                     })
@@ -1742,7 +1873,7 @@ export default function CharacterSheet({ initialData, characterId: initialCharac
                                         const totalValue = getSkillTotalValue(skill.name);
                                         const needsSpec = isSpecializationSkill(skill.name);
 
-                                        const isArch = isArchetypeSkill(skill.name) || ((skill.archetypePoints || 0) > 0);
+                                        const isArch = ENABLE_PULP_MODE && character.gameMode === 'pulp' && (isArchetypeSkill(skill.name) || ((skill.archetypePoints || 0) > 0));
 
                                         return (
                                             <div key={skill.name} className={styles.skillRow}>
@@ -2307,7 +2438,7 @@ export default function CharacterSheet({ initialData, characterId: initialCharac
                                                 <span className={styles.occupationCardLabel}>Crédito:</span>
                                                 <span className={styles.occupationCardValue}>{occ.creditRating}</span>
                                             </div>
-                                            {occ.era && (
+                                            {occ.era && (ENABLE_PULP_MODE || occ.era !== 'pulp') && (
                                                 <div className={styles.occupationCardTags}>
                                                     <span className={styles.occupationCardTag}>{occ.era}</span>
                                                 </div>
@@ -2333,32 +2464,13 @@ export default function CharacterSheet({ initialData, characterId: initialCharac
                 </div>
             )}
 
-            {/* Skill Selector Modals */}
-            <SkillSelectorModal
+            {/* Occupation Skills Guided Modal */}
+            <OccupationSkillsModal
                 isOpen={showOccupationSkillsModal}
                 onClose={() => setShowOccupationSkillsModal(false)}
-                onSelect={handleSelectOccupationSkills}
+                occupation={character.basicInfo.occupation ? getOccupationByName(character.basicInfo.occupation) : undefined}
                 selectedSkills={character.selectedOccupationSkills}
-                multiSelect={true}
-                title="Selecionar Perícias Ocupacionais"
-                description={`Escolha as perícias relacionadas à sua ocupação para alocar pontos ocupacionais. ${character.basicInfo.occupation && getOccupationByName(character.basicInfo.occupation)?.skillChoices
-                    ? `(Escolhas restantes: ${(
-                        (getOccupationByName(character.basicInfo.occupation)?.suggestedSkills.length || 0) +
-                        (getOccupationByName(character.basicInfo.occupation)?.skillChoices?.reduce((acc, curr) => acc + curr.count, 0) || 0) + 1
-                    ) - character.selectedOccupationSkills.length})`
-                    : ''
-                    }`}
-                maxSelections={
-                    character.basicInfo.occupation
-                        ? (getOccupationByName(character.basicInfo.occupation)?.suggestedSkills.length || 0) +
-                        (getOccupationByName(character.basicInfo.occupation)?.skillChoices?.reduce((acc, curr) => acc + curr.count, 0) || 0) + 1
-                        : undefined
-                }
-                lockedSkills={
-                    character.basicInfo.occupation
-                        ? getOccupationByName(character.basicInfo.occupation)?.suggestedSkills
-                        : []
-                }
+                onConfirm={handleSelectOccupationSkills}
             />
 
             <WeaponSelectorModal

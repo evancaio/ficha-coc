@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Zap } from 'lucide-react';
 import { getAllCharacters, deleteCharacter } from '@/utils/storage';
+import { ENABLE_PULP_MODE } from '@/types/character';
 import styles from '@/app/page.module.css';
 
 interface GalleryItem {
@@ -90,7 +91,7 @@ export default function CharacterGallery({ serverCharacters }: { serverCharacter
                                         <h3 className={styles.cardName} style={{ marginBottom: 0 }}>
                                             {data.basicInfo?.name || 'Sem Nome'}
                                         </h3>
-                                        {data.gameMode === 'pulp' && (
+                                        {ENABLE_PULP_MODE && data.gameMode === 'pulp' && (
                                             <span style={{ fontSize: '10px', background: '#b91c1c', color: '#fff', padding: '1px 6px', borderRadius: '4px', fontWeight: 700, letterSpacing: '0.5px', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
                                                 <Zap size={10} /> PULP
                                             </span>
@@ -124,7 +125,7 @@ export default function CharacterGallery({ serverCharacters }: { serverCharacter
                                         />
                                     )}
                                     <div className={styles.cardDetails} style={{ flex: 1 }}>
-                                        {data.gameMode === 'pulp' && data.archetype && (
+                                        {ENABLE_PULP_MODE && data.gameMode === 'pulp' && data.archetype && (
                                             <p className={styles.cardRow}>
                                                 <span style={{ color: '#b91c1c' }}><strong>Arq.:</strong> {data.archetype}</span>
                                             </p>

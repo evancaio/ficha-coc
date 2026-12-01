@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FileText, Zap } from "lucide-react";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import { ENABLE_PULP_MODE } from "@/types/character";
 import CharacterGallery from "@/components/CharacterGallery";
 import styles from "./page.module.css";
 
@@ -46,12 +47,14 @@ export default async function Home() {
             <div className={styles.tools}>
                 <Link href="/character/new?mode=classic" className={styles.createButtonClassic}>
                     <FileText size={16} />
-                    <span>+ Nova Ficha Clássica</span>
+                    <span>{ENABLE_PULP_MODE ? '+ Nova Ficha Clássica' : '+ Criar Nova Ficha'}</span>
                 </Link>
-                <Link href="/character/new?mode=pulp" className={styles.createButtonPulp}>
-                    <Zap size={16} />
-                    <span>+ Nova Ficha Pulp</span>
-                </Link>
+                {ENABLE_PULP_MODE && (
+                    <Link href="/character/new?mode=pulp" className={styles.createButtonPulp}>
+                        <Zap size={16} />
+                        <span>+ Nova Ficha Pulp</span>
+                    </Link>
+                )}
             </div>
 
             <div className={styles.container}>

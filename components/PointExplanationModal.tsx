@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { ENABLE_PULP_MODE } from '@/types/character';
 import { 
   X, 
   Zap, 
@@ -229,15 +230,15 @@ export default function PointExplanationModal({ type, onClose }: PointExplanatio
     luck: {
       icon: <Clover size={22} color="#15803d" />,
       title: 'Mecânica de Sorte (LUCK)',
-      badge: 'Recurso de Sobrevivência · Clássico vs Pulp Cthulhu',
+      badge: ENABLE_PULP_MODE ? 'Recurso de Sobrevivência · Clássico vs Pulp Cthulhu' : 'Recurso de Sobrevivência · Chamado de Cthulhu 7ª Edição',
       badgeStyle: { background: '#15803d', color: '#ffffff' },
       summary: 'A proteção do destino que separa o investigador do caixão nos momentos mais desesperadores.',
       sections: [
         {
-          subtitle: 'Sorte no Jogo Clássico',
-          content: 'No Chamado de Cthulhu tradicional, o Guardião pede um "Teste de Sorte" (d100 ≤ Sorte) quando o resultado depende puramente do acaso: se a lanterna ainda tem pilha, se o carro tem gasolina ou se a criatura escolhe atacar você ou o colega ao lado.'
+          subtitle: 'Como funciona o Teste de Sorte?',
+          content: 'No Chamado de Cthulhu, o Guardião pede um "Teste de Sorte" (d100 ≤ Sorte) quando o resultado depende puramente do acaso: se a lanterna ainda tem querosene, se o caminhão tem combustível ou se a criatura escolhe atacar você ou o companheiro ao lado.'
         },
-        {
+        ...(ENABLE_PULP_MODE ? [{
           subtitle: 'Gasto de Sorte no Pulp Cthulhu',
           content: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -249,7 +250,7 @@ export default function PointExplanationModal({ type, onClose }: PointExplanatio
               <div><strong>• Fugir da Morte Certa:</strong> Gastando toda a sua Sorte restante (mínimo de 30 pontos), o Herói sobrevive a uma situação fatal por um triz cinematográfico!</div>
             </div>
           )
-        }
+        }] : [])
       ]
     },
 

@@ -215,22 +215,23 @@ export default function EquipmentSelectorModal({
                                     <div>
                                         <div className={styles.itemHeader}>
                                             <span className={styles.itemName}>{item.name}</span>
-                                            <span
-                                                className={styles.itemCatBadge}
-                                                style={{
-                                                    backgroundColor: badgeStyle.bg,
-                                                    color: badgeStyle.color,
-                                                    borderColor: badgeStyle.border
-                                                }}
-                                            >
-                                                {item.category}
-                                            </span>
+                                            {selectedCategory === 'Todos' && (
+                                                <span
+                                                    className={styles.itemCatBadge}
+                                                    style={{
+                                                        backgroundColor: badgeStyle.bg,
+                                                        color: badgeStyle.color,
+                                                        borderColor: badgeStyle.border
+                                                    }}
+                                                >
+                                                    {item.category}
+                                                </span>
+                                            )}
                                         </div>
                                         <p className={styles.itemDesc}>{item.description}</p>
                                     </div>
                                     <div className={styles.itemFooter}>
                                         <span>{item.weightOrBulk ? `Peso: ${item.weightOrBulk}` : 'Qtd padrão: 1'}</span>
-                                        <button type="button" className={styles.addBtn}>+ Equipar</button>
                                     </div>
                                 </div>
                             );

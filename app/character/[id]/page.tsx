@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import { ENABLE_PULP_MODE } from "@/types/character";
 import CharacterSheet from "@/components/CharacterSheet";
 
 export const dynamic = 'force-dynamic';
@@ -13,7 +14,7 @@ export default async function CharacterPage({
 }) {
     const { id } = await params;
     const resolvedSearchParams = searchParams ? await searchParams : undefined;
-    const mode = resolvedSearchParams?.mode === 'pulp' ? 'pulp' : 'classic';
+    const mode = ENABLE_PULP_MODE && resolvedSearchParams?.mode === 'pulp' ? 'pulp' : 'classic';
 
     if (id === "new") {
         return <CharacterSheet isNew initialMode={mode} />;

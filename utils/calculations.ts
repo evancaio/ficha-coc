@@ -1,9 +1,9 @@
 // Funções de cálculo para Call of Cthulhu 7ª Edição e Pulp Cthulhu
 import { Characteristics, DerivedStats, GameMode } from '@/types/character';
 
-export function calculateDerivedStats(chars: Characteristics, gameMode: GameMode = 'classic'): DerivedStats {
-    const divisor = gameMode === 'pulp' ? 5 : 10;
-    const HP = Math.floor((chars.CON + chars.SIZ) / divisor);
+export function calculateDerivedStats(chars: Characteristics, _gameMode: GameMode = 'classic'): DerivedStats {
+    // PV dobrado: (CON + TAM) / 5
+    const HP = Math.floor((chars.CON + chars.SIZ) / 5);
     const MP = Math.floor(chars.POW / 5);
     const SAN = chars.POW;
     const LUCK = 50; // Valor padrão de Sorte (pode ser rolado ou ajustado)

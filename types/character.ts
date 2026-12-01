@@ -1,5 +1,8 @@
 // Tipos para o sistema de Call of Cthulhu 7ª Edição
 
+// Flag global para habilitar/desabilitar temporariamente o modo Pulp Cthulhu na interface
+export const ENABLE_PULP_MODE = false;
+
 export interface Characteristics {
   STR: number; // Força
   CON: number; // Constituição

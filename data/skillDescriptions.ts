@@ -234,6 +234,34 @@ export const skillDescriptions: Record<string, SkillDetail> = {
   },
 
   // CONHECIMENTO & CIÊNCIA
+  "Antropologia": {
+    name: "Antropologia",
+    category: "Conhecimento",
+    baseValue: 1,
+    description: "Permite identificar e compreender modos de vida, costumes sociais, tradições culturais e comportamentos de povos existentes ou comunidades isoladas através da observação ou de relatos históricos.",
+    examples: ["Compreender os tabus de uma vila isolada na Sibéria", "Deduzir a organização social de uma tribo ou seita a partir de seus artefatos cotidianos"]
+  },
+  "Arqueologia": {
+    name: "Arqueologia",
+    category: "Conhecimento",
+    baseValue: 1,
+    description: "Permite datar, identificar e explorar artefatos, ruínas, inscrições e sítios de civilizações passadas, bem como reconhecer métodos autênticos de escavação ou falsificações arqueológicas.",
+    examples: ["Datar um túmulo subterrâneo recém-descoberto", "Identificar a cultura humana (ou pré-humana) responsável por entalhes em pedra"]
+  },
+  "Arte e Ofício": {
+    name: "Arte e Ofício",
+    category: "Conhecimento",
+    baseValue: 5,
+    description: "Representa a perícia profissional ou artística em um ofício específico (como Atuação, Agricultura, Belas Artes, Carpintaria, Literatura, Música, Pintura ou Alfaiataria). Cada especialização é tratada separadamente.",
+    examples: ["Fingir emoções no palco com Atuação", "Avaliar a qualidade de uma colheita com Agricultura", "Restaurar uma tela antiga com Pintura"]
+  },
+  "Ciência": {
+    name: "Ciência",
+    category: "Conhecimento",
+    baseValue: 1,
+    description: "Formação teórica e laboratorial em uma disciplina científica específica (Química, Física, Biologia, Botânica, Geologia, Engenharia, Farmácia, Ciência Forense, Astronomia, Criptografia, Matemática, Meteorologia ou Zoologia).",
+    examples: ["Analisar um composto químico desconhecido", "Examinar vestígios balísticos ou biológicos com Ciência Forense"]
+  },
   "Medicina": {
     name: "Medicina",
     category: "Conhecimento",

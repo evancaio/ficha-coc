@@ -1,4 +1,4 @@
-import { Character } from '@/types/character';
+import { Character, ENABLE_PULP_MODE } from '@/types/character';
 
 export interface FormattedCombatLine {
     name: string;
@@ -30,15 +30,16 @@ export function getSkillTotal(character: Character, skillName: string): number {
         }
     }
 
+    const isPulp = ENABLE_PULP_MODE && character.gameMode === 'pulp';
     const exact = character.skills.find(s => s.name === skillName);
     if (exact) {
-        return (typeof exact.baseValue === 'number' ? exact.baseValue : 0) + exact.occupationPoints + exact.personalPoints + (exact.archetypePoints || 0);
+        return (typeof exact.baseValue === 'number' ? exact.baseValue : 0) + exact.occupationPoints + exact.personalPoints + (isPulp ? (exact.archetypePoints || 0) : 0);
     }
 
     for (const cand of canonicalCandidates) {
         const found = character.skills.find(s => s.name === cand);
         if (found) {
-            return (typeof found.baseValue === 'number' ? found.baseValue : 0) + found.occupationPoints + found.personalPoints + (found.archetypePoints || 0);
+            return (typeof found.baseValue === 'number' ? found.baseValue : 0) + found.occupationPoints + found.personalPoints + (isPulp ? (found.archetypePoints || 0) : 0);
         }
     }
 
@@ -47,7 +48,7 @@ export function getSkillTotal(character: Character, skillName: string): number {
         s => normalize(s.name).includes(targetNorm) || targetNorm.includes(normalize(s.name))
     );
     if (fuzzy) {
-        return (typeof fuzzy.baseValue === 'number' ? fuzzy.baseValue : 0) + fuzzy.occupationPoints + fuzzy.personalPoints + (fuzzy.archetypePoints || 0);
+        return (typeof fuzzy.baseValue === 'number' ? fuzzy.baseValue : 0) + fuzzy.occupationPoints + fuzzy.personalPoints + (isPulp ? (fuzzy.archetypePoints || 0) : 0);
     }
 
     return 0;
@@ -55,7 +56,7 @@ export function getSkillTotal(character: Character, skillName: string): number {
 
 export function formatHeaderTitle(character: Character): string {
     const parts: string[] = [];
-    const isPulp = character.gameMode === 'pulp';
+    const isPulp = ENABLE_PULP_MODE && character.gameMode === 'pulp';
     const name = character.basicInfo.name?.trim() || (isPulp ? 'HERÓI PULP SEM NOME' : 'INVESTIGADOR SEM NOME');
     parts.push(name);
 
@@ -162,9 +163,10 @@ export function formatCombatLines(character: Character): FormattedCombatLine[] {
 }
 
 export function formatSkillsAbove20(character: Character): string {
+    const isPulp = ENABLE_PULP_MODE && character.gameMode === 'pulp';
     const filtered = character.skills
         .map(skill => {
-            const total = (typeof skill.baseValue === 'number' ? skill.baseValue : 0) + skill.occupationPoints + skill.personalPoints + (skill.archetypePoints || 0);
+            const total = (typeof skill.baseValue === 'number' ? skill.baseValue : 0) + skill.occupationPoints + skill.personalPoints + (isPulp ? (skill.archetypePoints || 0) : 0);
             let displayName = skill.name;
             if (skill.specialization && skill.specialization.trim()) {
                 if (displayName.includes('(Outra)')) {
@@ -193,7 +195,7 @@ export function formatBackstoryItems(character: Character): FormattedBackstoryIt
     const items: FormattedBackstoryItem[] = [];
     const b = character.backstory;
 
-    if (character.gameMode === 'pulp') {
+    if (ENABLE_PULP_MODE && character.gameMode === 'pulp') {
         if (character.archetype?.trim()) {
             items.push({ label: 'Arquétipo Pulp', value: character.archetype.trim() });
         }
