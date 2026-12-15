@@ -4,17 +4,26 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Zap } from 'lucide-react';
 import { getAllCharacters, deleteCharacter } from '@/utils/storage';
-import { ENABLE_PULP_MODE } from '@/types/character';
+import { CampaignSetting, ENABLE_PULP_MODE } from '@/types/character';
 import { getOccupationByName } from '@/data/occupations';
 import SovietBadge from './SovietBadge';
 import styles from '@/app/page.module.css';
+import hubStyles from '@/Call Of Rapture/HomeCampaignHub.module.css';
 
-interface GalleryItem {
+export interface GalleryItem {
     id: string;
     updatedAt: string;
     data: {
+        campaign?: CampaignSetting;
         gameMode?: 'classic' | 'pulp';
         archetype?: string;
+        rapture?: {
+            district?: string;
+            faction?: string;
+            adam?: number;
+            ownedPlasmids?: any[];
+            ownedTonics?: any[];
+        };
         basicInfo?: {
             name?: string;
             occupation?: string;
@@ -25,7 +34,13 @@ interface GalleryItem {
     };
 }
 
-export default function CharacterGallery({ serverCharacters }: { serverCharacters: GalleryItem[] }) {
+export default function CharacterGallery({
+    serverCharacters,
+    campaignFilter = 'soviet'
+}: {
+    serverCharacters: GalleryItem[];
+    campaignFilter?: CampaignSetting;
+}) {
     const [characters, setCharacters] = useState<GalleryItem[]>(serverCharacters);
 
     const loadAll = () => {
@@ -62,14 +77,120 @@ export default function CharacterGallery({ serverCharacters }: { serverCharacter
         loadAll();
     };
 
-    if (characters.length === 0) {
+    const visibleCharacters = characters.filter(item => {
+        const itemCampaign: CampaignSetting = item.data?.campaign === 'rapture' ? 'rapture' : 'soviet';
+        return itemCampaign === campaignFilter;
+    });
+
+    if (campaignFilter === 'rapture') {
+        if (visibleCharacters.length === 0) {
+            return (
+                <div className={hubStyles.raptureEmpty}>
+                    <h2 className={hubStyles.raptureEmptyTitle}>Terminal de Cidadãos Vazio</h2>
+                    <p className={hubStyles.raptureEmptySub}>
+                        Nenhum habitante de Rapture registrado neste terminal ainda. Clique em{' '}
+                        <strong>&ldquo;+ Embarcar na Batisfera&rdquo;</strong> acima para criar seu herói Pulp de 1958,
+                        escolher seu Arquétipo e instalar seus primeiros Plasmids!
+                    </p>
+                </div>
+            );
+        }
+
+        return (
+            <div className={hubStyles.raptureGrid}>
+                {visibleCharacters.map((character) => {
+                    const data = character.data || {};
+                    const isLocal = String(character.id).startsWith('char_');
+                    const plasmidsCount = data.rapture?.ownedPlasmids?.length || 0;
+                    const tonicsCount = data.rapture?.ownedTonics?.length || 0;
+                    const splicingIndex = plasmidsCount * 2 + tonicsCount;
+
+                    return (
+                        <Link
+                            key={character.id}
+                            href={`/character/${character.id}`}
+                            style={{ textDecoration: 'none', color: 'inherit' }}
+                        >
+                            <div className={hubStyles.raptureCard}>
+                                <div>
+                                    <div className={hubStyles.raptureCardHeader}>
+                                        <h3 className={hubStyles.raptureCardName}>
+                                            {data.basicInfo?.name || 'Cidadão Sem Nome'}
+                                        </h3>
+                                        {isLocal && (
+                                            <button
+                                                type="button"
+                                                onClick={(e) => handleDelete(e, character.id, data.basicInfo?.name)}
+                                                title="Apagar registro"
+                                                className={hubStyles.raptureDeleteBtn}
+                                            >
+                                                ×
+                                            </button>
+                                        )}
+                                    </div>
+
+                                    <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                                        {data.basicInfo?.photo && (
+                                            <img
+                                                src={data.basicInfo.photo}
+                                                alt={data.basicInfo.name || 'Retrato'}
+                                                style={{
+                                                    width: '60px',
+                                                    height: '78px',
+                                                    objectFit: 'cover',
+                                                    border: '1.5px solid #c9a24d',
+                                                    filter: 'sepia(0.28) contrast(1.12)',
+                                                    flexShrink: 0
+                                                }}
+                                            />
+                                        )}
+                                        <div style={{ flex: 1 }}>
+                                            {data.archetype && (
+                                                <div className={hubStyles.raptureCardRow}>
+                                                    <span className={hubStyles.raptureCardLabel}>Arquétipo</span>
+                                                    <span style={{ color: '#67f0ff', textAlign: 'right' }}>{data.archetype}</span>
+                                                </div>
+                                            )}
+                                            <div className={hubStyles.raptureCardRow}>
+                                                <span className={hubStyles.raptureCardLabel}>Ocupação</span>
+                                                <span style={{ textAlign: 'right' }}>{data.basicInfo?.occupation || 'Não definida'}</span>
+                                            </div>
+                                            {data.rapture?.district && (
+                                                <div className={hubStyles.raptureCardRow}>
+                                                    <span className={hubStyles.raptureCardLabel}>Distrito</span>
+                                                    <span style={{ textAlign: 'right' }}>{data.rapture.district}</span>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className={hubStyles.raptureCardFooter}>
+                                    <span className={hubStyles.adamPill}>
+                                        ADAM: {data.rapture?.adam ?? 0} · IS: {splicingIndex}
+                                    </span>
+                                    <span>
+                                        {character.updatedAt
+                                            ? new Date(character.updatedAt).toLocaleDateString('pt-BR')
+                                            : '-'}
+                                    </span>
+                                </div>
+                            </div>
+                        </Link>
+                    );
+                })}
+            </div>
+        );
+    }
+
+    if (visibleCharacters.length === 0) {
         return (
             <div className={styles.emptyState}>
                 <p className={styles.emptyTitle}>
                     Nenhuma ficha encontrada no Arquivo
                 </p>
                 <p className={styles.emptySubtitle}>
-                    Suas fichas ficam salvas automaticamente no cache deste navegador. Clique em "+ Criar Nova Ficha" para começar!
+                    Suas fichas ficam salvas automaticamente no cache deste navegador. Clique em &ldquo;+ Criar Nova Ficha&rdquo; para começar!
                 </p>
             </div>
         );
@@ -77,7 +198,7 @@ export default function CharacterGallery({ serverCharacters }: { serverCharacter
 
     return (
         <div className={styles.grid}>
-            {characters.map((character) => {
+            {visibleCharacters.map((character) => {
                 const data = character.data || {};
                 const isLocal = String(character.id).startsWith('char_');
                 return (

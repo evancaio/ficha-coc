@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Lock, Unlock, Check, ShieldAlert } from 'lucide-react';
 import { Occupation } from '@/data/occupations';
-import { skills, skillCategories, getSkillBaseValue } from '@/data/skills';
+import { skills, SkillDefinition, skillCategories, getSkillBaseValue } from '@/data/skills';
 import SovietBadge from './SovietBadge';
 import styles from './SkillSelectorModal.module.css';
 
@@ -13,6 +13,7 @@ interface OccupationSkillsModalProps {
     occupation?: Occupation;
     selectedSkills: string[];
     onConfirm: (skillNames: string[]) => void;
+    customSkillsCatalog?: SkillDefinition[];
 }
 
 const REPEATABLE_BASE_SKILLS = [
@@ -29,8 +30,10 @@ export default function OccupationSkillsModal({
     onClose,
     occupation,
     selectedSkills,
-    onConfirm
+    onConfirm,
+    customSkillsCatalog
 }: OccupationSkillsModalProps) {
+    const activeSkillsCatalog = customSkillsCatalog || skills;
     const [keeperFreeMode, setKeeperFreeMode] = useState(false);
     const [choiceSelections, setChoiceSelections] = useState<Record<number, string[]>>({});
     const [freeModeSelected, setFreeModeSelected] = useState<string[]>([]);
@@ -115,10 +118,10 @@ export default function OccupationSkillsModal({
     const effectiveFreeMode = !occupation || keeperFreeMode;
 
     const getSkillMeta = (skillName: string) => {
-        const exact = skills.find(s => s.name === skillName);
+        const exact = activeSkillsCatalog.find(s => s.name === skillName);
         if (exact) return exact;
         const baseName = skillName.replace(/\s*#\d+$/, '').replace(/\s*\([^)]*\)$/, '');
-        const parent = skills.find(s => s.name === baseName || skillName.startsWith(s.name));
+        const parent = activeSkillsCatalog.find(s => s.name === baseName || skillName.startsWith(s.name));
         return {
             name: skillName,
             baseValue: parent ? parent.baseValue : getSkillBaseValue(skillName),
@@ -172,7 +175,7 @@ export default function OccupationSkillsModal({
 
     // Gera lista de perícias disponíveis para escolhas abertas (incluindo 2ª instância de especializações repetíveis)
     const getOpenChoiceCatalog = (currentGroup: string[], otherTaken: Set<string>) => {
-        const list = skills
+        const list = activeSkillsCatalog
             .filter(s => s.name !== 'Nível de Crédito' && s.name !== 'Mythos de Cthulhu')
             .map(s => {
                 // Se for repetível (ex: Língua (Outra) ou Arte e Ofício) e a base já foi pega em outro grupo,
@@ -502,7 +505,7 @@ export default function OccupationSkillsModal({
                             </div>
 
                             <div className={styles.skillGrid}>
-                                {skills
+                                {activeSkillsCatalog
                                     .filter(s => s.name !== 'Nível de Crédito')
                                     .filter(s => {
                                         const matchesSearch = s.name.toLowerCase().includes(search.toLowerCase());

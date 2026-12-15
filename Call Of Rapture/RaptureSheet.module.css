@@ -1,0 +1,788 @@
+/* ==========================================================================
+   CALL OF RAPTURE · 1958 ART DÉCO ABYSSAL THEME
+   ========================================================================== */
+
+.raptureRoot {
+  --rap-abyss: #020b0f;
+  --rap-deep: #051820;
+  --rap-panel: rgba(6, 25, 33, 0.92);
+  --rap-panel-dark: rgba(3, 13, 18, 0.95);
+  --rap-brass: #c9a24d;
+  --rap-brass-light: #f4d98c;
+  --rap-brass-dark: #7a5c1e;
+  --rap-cyan: #00e5ff;
+  --rap-cyan-soft: rgba(0, 229, 255, 0.14);
+  --rap-adam: #ff2a5f;
+  --rap-adam-soft: rgba(255, 42, 95, 0.15);
+  --rap-teal: #14b8a6;
+  --rap-cream: #efe6cf;
+  --rap-muted: #8ab0b8;
+
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(0, 229, 255, 0.14) 0%, transparent 50%),
+    radial-gradient(circle at 10% 35%, rgba(20, 184, 166, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 90% 65%, rgba(255, 42, 95, 0.07) 0%, transparent 40%),
+    linear-gradient(180deg, #020c11 0%, #061d27 45%, #02090d 100%);
+  color: var(--rap-cream);
+  font-family: "Josefin Sans", sans-serif;
+  padding-bottom: 64px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Art Deco Stepped Diamond Background Lattice */
+.raptureRoot::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(201, 162, 77, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201, 162, 77, 0.04) 1px, transparent 1px);
+  background-size: 52px 52px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Reset global Soviet styles inside Rapture root */
+.raptureRoot h1,
+.raptureRoot h2,
+.raptureRoot h3,
+.raptureRoot h4 {
+  background: transparent;
+  color: var(--rap-brass-light);
+  padding: 0;
+  margin: 0;
+}
+
+.raptureRoot label {
+  font-family: "Josefin Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--rap-brass);
+  margin-bottom: 5px;
+}
+
+.raptureRoot input[type="text"],
+.raptureRoot input[type="number"],
+.raptureRoot textarea,
+.raptureRoot select {
+  font-family: "Josefin Sans", sans-serif;
+  font-size: 15px;
+  color: #f8f2e0;
+  background: rgba(2, 12, 17, 0.85);
+  border: 1px solid rgba(201, 162, 77, 0.55);
+  padding: 8px 10px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.raptureRoot select option {
+  background: #04151c;
+  color: #f8f2e0;
+}
+
+.raptureRoot input[type="text"]:focus,
+.raptureRoot input[type="number"]:focus,
+.raptureRoot textarea:focus,
+.raptureRoot select:focus {
+  outline: none;
+  border-color: var(--rap-cyan);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.3);
+  background: rgba(3, 18, 25, 0.96);
+}
+
+/* ==================== TOP ART DECO MARQUEE HEADER ==================== */
+.marqueeHeader {
+  position: relative;
+  z-index: 2;
+  padding: 22px 16px 18px;
+  border-bottom: 3px double var(--rap-brass);
+  background:
+    radial-gradient(circle at 50% 110%, rgba(201, 162, 77, 0.18) 0%, rgba(2, 11, 15, 0.92) 68%),
+    repeating-conic-gradient(from 0deg at 50% 120%, rgba(201, 162, 77, 0.11) 0 4deg, transparent 4deg 10deg);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+}
+
+.topUtilityBar {
+  max-width: 1140px;
+  margin: 0 auto 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.brassBtn,
+.cyanBtn,
+.adamBtn,
+.ghostBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-family: "Josefin Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 9px 15px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-decoration: none !important;
+}
+
+.brassBtn {
+  background: linear-gradient(135deg, #2b210d 0%, #171105 100%);
+  color: var(--rap-brass-light) !important;
+  border: 1.5px solid var(--rap-brass);
+  box-shadow: inset 0 0 10px rgba(201, 162, 77, 0.18);
+}
+
+.brassBtn:hover {
+  border-color: #fff0b8;
+  box-shadow: 0 0 14px rgba(201, 162, 77, 0.45);
+  transform: translateY(-1px);
+}
+
+.cyanBtn {
+  background: linear-gradient(135deg, #073340 0%, #041d25 100%);
+  color: #9bf6ff !important;
+  border: 1.5px solid var(--rap-cyan);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.22);
+}
+
+.cyanBtn:hover {
+  background: linear-gradient(135deg, #0b495c 0%, #062b36 100%);
+  color: #ffffff !important;
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.5);
+  transform: translateY(-1px);
+}
+
+.adamBtn {
+  background: linear-gradient(135deg, #47091b 0%, #26040e 100%);
+  color: #fecdd3 !important;
+  border: 1.5px solid var(--rap-adam);
+  box-shadow: 0 0 12px rgba(255, 42, 95, 0.25);
+}
+
+.adamBtn:hover {
+  box-shadow: 0 0 20px rgba(255, 42, 95, 0.55);
+  transform: translateY(-1px);
+}
+
+.ghostBtn {
+  background: rgba(4, 20, 27, 0.7);
+  color: var(--rap-muted) !important;
+  border: 1px solid rgba(201, 162, 77, 0.4);
+}
+
+.ghostBtn:hover {
+  color: var(--rap-brass-light) !important;
+  border-color: var(--rap-brass);
+}
+
+.marqueeCenter {
+  text-align: center;
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+.skylineSvg {
+  width: 240px;
+  height: 44px;
+  margin: 0 auto 4px;
+  display: block;
+  opacity: 0.9;
+}
+
+.brandTitle {
+  font-family: "Cinzel Decorative", Georgia, serif !important;
+  font-weight: 900 !important;
+  font-size: clamp(28px, 5vw, 48px) !important;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fff5cc 0%, #e2b755 50%, #9b7021 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.85));
+}
+
+.brandSubtitle {
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--rap-muted);
+  margin-top: 4px;
+}
+
+/* ==================== BIOSHOCK VITALS HUD BAR ==================== */
+.vitalsHud {
+  position: relative;
+  z-index: 15;
+  max-width: 1140px;
+  margin: 16px auto 0;
+  padding: 0 14px;
+}
+
+.vitalsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 960px) {
+  .vitalsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 540px) {
+  .vitalsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.vitalCard {
+  background: var(--rap-panel-dark);
+  border: 1.5px solid var(--rap-brass);
+  box-shadow:
+    inset 0 0 0 3px rgba(2, 11, 15, 0.95),
+    inset 0 0 0 4px rgba(201, 162, 77, 0.28),
+    0 8px 20px rgba(0, 0, 0, 0.55);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  clip-path: polygon(
+    8px 0, calc(100% - 8px) 0,
+    100% 8px, 100% calc(100% - 8px),
+    calc(100% - 8px) 100%, 8px 100%,
+    0 calc(100% - 8px), 0 8px
+  );
+}
+
+.vitalTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.vitalLabel {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--rap-brass-light);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.vitalNumber {
+  font-family: "Cinzel Decorative", serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.gaugeTrack {
+  width: 100%;
+  height: 11px;
+  background: #01070a;
+  border: 1px solid rgba(201, 162, 77, 0.55);
+  overflow: hidden;
+  position: relative;
+}
+
+.gaugeFillHp {
+  height: 100%;
+  background: linear-gradient(90deg, #991b1b 0%, #ef4444 65%, #fca5a5 100%);
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.75);
+  transition: width 0.25s ease;
+}
+
+.gaugeFillEve {
+  height: 100%;
+  background: linear-gradient(90deg, #0284c7 0%, #00e5ff 70%, #cffafe 100%);
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.85);
+  transition: width 0.25s ease;
+}
+
+.gaugeFillSan {
+  height: 100%;
+  background: linear-gradient(90deg, #0f766e 0%, #2dd4bf 75%, #99f6e4 100%);
+  box-shadow: 0 0 12px rgba(45, 212, 191, 0.65);
+  transition: width 0.25s ease;
+}
+
+.vitalControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.miniBtn {
+  padding: 4px 8px;
+  font-family: "Josefin Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(201, 162, 77, 0.12);
+  color: var(--rap-brass-light);
+  border: 1px solid rgba(201, 162, 77, 0.5);
+  cursor: pointer;
+}
+
+.miniBtn:hover {
+  background: rgba(201, 162, 77, 0.28);
+  color: #ffffff;
+}
+
+.miniBtnCyan {
+  background: rgba(0, 229, 255, 0.14);
+  color: #7ef4ff;
+  border: 1px solid #00e5ff;
+}
+
+.miniBtnCyan:hover {
+  background: rgba(0, 229, 255, 0.3);
+  color: #ffffff;
+}
+
+.miniBtnCrimson {
+  background: rgba(255, 42, 95, 0.16);
+  color: #fda4af;
+  border: 1px solid #ff2a5f;
+}
+
+.miniBtnCrimson:hover {
+  background: rgba(255, 42, 95, 0.34);
+  color: #ffffff;
+}
+
+.splicingBadgeStable,
+.splicingBadgeCraving,
+.splicingBadgeDegen {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border: 1px solid;
+}
+
+.splicingBadgeStable {
+  background: rgba(20, 184, 166, 0.16);
+  color: #5eead4;
+  border-color: #14b8a6;
+}
+
+.splicingBadgeCraving {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fde68a;
+  border-color: #f59e0b;
+}
+
+.splicingBadgeDegen {
+  background: rgba(255, 42, 95, 0.25);
+  color: #fecdd3;
+  border-color: #ff2a5f;
+  box-shadow: 0 0 10px rgba(255, 42, 95, 0.55);
+}
+
+/* Radio Toast Banner */
+.radioToast {
+  max-width: 1112px;
+  margin: 12px auto 0;
+  padding: 10px 16px;
+  background: linear-gradient(90deg, rgba(6, 42, 54, 0.96) 0%, rgba(4, 21, 28, 0.96) 100%);
+  border: 1.5px solid var(--rap-cyan);
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.3);
+  color: #e0fbff;
+  font-size: 13px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  z-index: 20;
+}
+
+/* ==================== ART DECO TABS RIBBON ==================== */
+.decoTabs {
+  position: relative;
+  z-index: 10;
+  max-width: 1140px;
+  margin: 18px auto 0;
+  padding: 0 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.decoTab {
+  padding: 11px 18px;
+  background: rgba(4, 18, 24, 0.88);
+  border: 1.5px solid rgba(201, 162, 77, 0.5);
+  color: var(--rap-muted);
+  font-family: "Josefin Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%, 0 8px);
+  transition: all 0.18s ease;
+}
+
+.decoTab:hover {
+  color: var(--rap-brass-light);
+  border-color: var(--rap-brass);
+}
+
+.decoTabActive {
+  background: linear-gradient(180deg, #103b48 0%, #061c24 100%);
+  color: var(--rap-brass-light);
+  border-color: var(--rap-cyan);
+  box-shadow: 0 -2px 16px rgba(0, 229, 255, 0.28), inset 0 2px 0 var(--rap-cyan);
+}
+
+/* ==================== MAIN CONSOLE WORKSPACE ==================== */
+.workspace {
+  position: relative;
+  z-index: 5;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 0 14px;
+}
+
+.decoPanel {
+  background: var(--rap-panel);
+  border: 2px solid var(--rap-brass);
+  box-shadow:
+    inset 0 0 0 5px rgba(3, 14, 19, 0.94),
+    inset 0 0 0 6.5px rgba(201, 162, 77, 0.45),
+    0 18px 44px rgba(0, 0, 0, 0.68);
+  padding: 24px 22px;
+  margin-top: 14px;
+}
+
+.sectionBanner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+  border-bottom: 2px solid var(--rap-brass);
+  position: relative;
+}
+
+.sectionTitle {
+  font-family: "Cinzel Decorative", Georgia, serif !important;
+  font-size: 20px !important;
+  letter-spacing: 0.08em;
+  color: var(--rap-brass-light) !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ==================== CITIZEN IDENTITY & OCTAGON STATS ==================== */
+.citizenLayout {
+  display: grid;
+  grid-template-columns: 1fr 195px;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 800px) {
+  .citizenLayout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.portholePhoto {
+  border: 3px double var(--rap-brass);
+  background: radial-gradient(circle, #082834 0%, #020c10 100%);
+  aspect-ratio: 3 / 4;
+  width: 100%;
+  max-width: 195px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.6), inset 0 0 18px rgba(0, 229, 255, 0.15);
+  clip-path: polygon(
+    14px 0, calc(100% - 14px) 0,
+    100% 14px, 100% calc(100% - 14px),
+    calc(100% - 14px) 100%, 14px 100%,
+    0 calc(100% - 14px), 0 14px
+  );
+}
+
+.portholePhoto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: sepia(0.22) contrast(1.1);
+}
+
+.portholePhoto input {
+  display: none;
+}
+
+.statsOctagonGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 720px) {
+  .statsOctagonGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.statPlaque {
+  background: linear-gradient(180deg, rgba(8, 32, 42, 0.95) 0%, rgba(3, 13, 18, 0.98) 100%);
+  border: 1.5px solid var(--rap-brass);
+  padding: 10px 12px;
+  text-align: center;
+  position: relative;
+  clip-path: polygon(
+    10px 0, calc(100% - 10px) 0,
+    100% 10px, 100% calc(100% - 10px),
+    calc(100% - 10px) 100%, 10px 100%,
+    0 calc(100% - 10px), 0 10px
+  );
+}
+
+.statPlaqueCore {
+  border-color: var(--rap-cyan);
+  box-shadow: 0 0 15px rgba(0, 229, 255, 0.25);
+}
+
+.statPlaqueName {
+  font-family: "Cinzel Decorative", serif;
+  font-size: 16px;
+  color: var(--rap-brass-light);
+  letter-spacing: 0.1em;
+}
+
+.statPlaqueInput {
+  font-family: "Cinzel Decorative", serif !important;
+  font-size: 24px !important;
+  font-weight: 700;
+  text-align: center;
+  border: none !important;
+  border-bottom: 1.5px solid var(--rap-brass) !important;
+  background: transparent !important;
+  padding: 4px 0 !important;
+  color: #ffffff !important;
+}
+
+.statPlaqueSubs {
+  display: flex;
+  justify-content: space-around;
+  font-size: 11px;
+  color: var(--rap-muted);
+  margin-top: 6px;
+}
+
+/* ==================== GENE BANK & PLASMIDS ==================== */
+.geneSlotsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 860px) {
+  .geneSlotsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.slotBankBox {
+  background: rgba(3, 15, 21, 0.92);
+  border: 1.5px solid rgba(201, 162, 77, 0.65);
+  padding: 12px;
+  text-align: center;
+}
+
+.plasmidGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 16px;
+}
+
+.plasmidCard {
+  background: linear-gradient(160deg, rgba(6, 26, 35, 0.96) 0%, rgba(2, 11, 16, 0.98) 100%);
+  border: 1.5px solid rgba(201, 162, 77, 0.55);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  position: relative;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.plasmidCardEquipped {
+  border-width: 2px;
+  box-shadow: 0 0 22px rgba(0, 229, 255, 0.22);
+}
+
+.tonicGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 12px;
+}
+
+.tonicCard {
+  background: rgba(4, 18, 25, 0.92);
+  border: 1px solid rgba(201, 162, 77, 0.45);
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tonicCardEquipped {
+  border: 1.5px solid var(--rap-teal);
+  background: rgba(10, 44, 48, 0.55);
+  box-shadow: 0 0 14px rgba(20, 184, 166, 0.22);
+}
+
+/* ==================== SKILLS TABLE ==================== */
+.poolsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 780px) {
+  .poolsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.poolBox {
+  background: rgba(3, 14, 19, 0.94);
+  border: 1.5px solid var(--rap-brass);
+  padding: 14px;
+  text-align: center;
+}
+
+.skillsTwoCol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 10px;
+}
+
+.skillRowDeco {
+  background: rgba(3, 15, 21, 0.88);
+  border: 1px solid rgba(201, 162, 77, 0.35);
+  padding: 9px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.skillRowDecoArch {
+  border-left: 3px solid var(--rap-cyan);
+}
+
+.skillTinyInput {
+  width: 48px !important;
+  padding: 4px 5px !important;
+  font-size: 13px !important;
+  text-align: center;
+}
+
+/* ==================== WEAPONS & POWER TO THE PEOPLE ==================== */
+.weaponGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 16px;
+}
+
+.weaponCardDeco {
+  background: linear-gradient(165deg, rgba(8, 28, 37, 0.95) 0%, rgba(3, 12, 17, 0.98) 100%);
+  border: 1.5px solid var(--rap-brass);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pttpBox {
+  background: rgba(45, 22, 10, 0.45);
+  border: 1px solid #d97706;
+  padding: 10px;
+}
+
+/* ==================== MODAL OVERLAY ==================== */
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(1, 7, 10, 0.84);
+  backdrop-filter: blur(3px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modalFrame {
+  background: linear-gradient(180deg, #06202a 0%, #031016 100%);
+  border: 2px solid var(--rap-brass);
+  box-shadow:
+    inset 0 0 0 4px #031016,
+    inset 0 0 0 5px rgba(201, 162, 77, 0.5),
+    0 24px 60px rgba(0, 0, 0, 0.85);
+  width: 100%;
+  max-width: 960px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modalHeaderDeco {
+  padding: 14px 18px;
+  background: rgba(2, 10, 14, 0.95);
+  border-bottom: 2px solid var(--rap-brass);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modalBodyDeco {
+  padding: 18px;
+  overflow-y: auto;
+  flex: 1;
+}

@@ -30,7 +30,7 @@ export function getSkillTotal(character: Character, skillName: string): number {
         }
     }
 
-    const isPulp = ENABLE_PULP_MODE && character.gameMode === 'pulp';
+    const isPulp = character.campaign === 'rapture' || (ENABLE_PULP_MODE && character.gameMode === 'pulp');
     const exact = character.skills.find(s => s.name === skillName);
     if (exact) {
         return (typeof exact.baseValue === 'number' ? exact.baseValue : 0) + exact.occupationPoints + exact.personalPoints + (isPulp ? (exact.archetypePoints || 0) : 0);
@@ -56,7 +56,7 @@ export function getSkillTotal(character: Character, skillName: string): number {
 
 export function formatHeaderTitle(character: Character): string {
     const parts: string[] = [];
-    const isPulp = ENABLE_PULP_MODE && character.gameMode === 'pulp';
+    const isPulp = character.campaign === 'rapture' || (ENABLE_PULP_MODE && character.gameMode === 'pulp');
     const name = character.basicInfo.name?.trim() || (isPulp ? 'HERÓI PULP SEM NOME' : 'INVESTIGADOR SEM NOME');
     parts.push(name);
 
@@ -163,7 +163,7 @@ export function formatCombatLines(character: Character): FormattedCombatLine[] {
 }
 
 export function formatSkillsAbove20(character: Character): string {
-    const isPulp = ENABLE_PULP_MODE && character.gameMode === 'pulp';
+    const isPulp = character.campaign === 'rapture' || (ENABLE_PULP_MODE && character.gameMode === 'pulp');
     const filtered = character.skills
         .map(skill => {
             const total = (typeof skill.baseValue === 'number' ? skill.baseValue : 0) + skill.occupationPoints + skill.personalPoints + (isPulp ? (skill.archetypePoints || 0) : 0);
@@ -195,7 +195,32 @@ export function formatBackstoryItems(character: Character): FormattedBackstoryIt
     const items: FormattedBackstoryItem[] = [];
     const b = character.backstory;
 
-    if (ENABLE_PULP_MODE && character.gameMode === 'pulp') {
+    if (character.campaign === 'rapture' && character.rapture) {
+        const r = character.rapture;
+        items.push({ label: 'Campanha', value: `Call of Rapture (1958) · Distrito: ${r.district} · Facção: ${r.faction}` });
+        if (character.archetype?.trim()) {
+            items.push({ label: 'Arquétipo de Rapture', value: character.archetype.trim() });
+        }
+        if (character.pulpTalents && character.pulpTalents.length > 0) {
+            items.push({ label: 'Talentos Pulp', value: character.pulpTalents.join(', ') });
+        }
+        if (r.ownedPlasmids.length > 0) {
+            items.push({
+                label: 'Plasmids Instalados',
+                value: r.ownedPlasmids.map(p => `${p.id} (Nív. ${p.level}${p.equipped ? ' · Ativo' : ''})`).join(', ')
+            });
+        }
+        if (r.ownedTonics.length > 0) {
+            items.push({
+                label: 'Tônicos Genéticos',
+                value: r.ownedTonics.map(t => `${t.id}${t.equipped ? ' (Ativo)' : ''}`).join(', ')
+            });
+        }
+        items.push({
+            label: 'Genética (ADAM / IS)',
+            value: `${r.adam} ADAM · Índice de Splicing Bruto: ${r.ownedPlasmids.length * 2 + r.ownedTonics.length}`
+        });
+    } else if (ENABLE_PULP_MODE && character.gameMode === 'pulp') {
         if (character.archetype?.trim()) {
             items.push({ label: 'Arquétipo Pulp', value: character.archetype.trim() });
         }

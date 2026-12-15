@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
-import { ENABLE_PULP_MODE } from "@/types/character";
-import CharacterSheet from "@/components/CharacterSheet";
+import { ENABLE_PULP_MODE, CampaignSetting } from "@/types/character";
+import CharacterRouter from "@/Call Of Rapture/CharacterRouter";
 
 export const dynamic = 'force-dynamic';
 
@@ -10,19 +10,32 @@ export default async function CharacterPage({
     searchParams
 }: {
     params: Promise<{ id: string }>;
-    searchParams?: Promise<{ mode?: string }>;
+    searchParams?: Promise<{ mode?: string; campaign?: string }>;
 }) {
     const { id } = await params;
     const resolvedSearchParams = searchParams ? await searchParams : undefined;
+    const campaign: CampaignSetting | undefined =
+        resolvedSearchParams?.campaign === 'rapture'
+            ? 'rapture'
+            : resolvedSearchParams?.campaign === 'soviet'
+                ? 'soviet'
+                : undefined;
+
     const mode = ENABLE_PULP_MODE && resolvedSearchParams?.mode === 'pulp' ? 'pulp' : 'classic';
 
     if (id === "new") {
-        return <CharacterSheet isNew initialMode={mode} />;
+        return (
+            <CharacterRouter
+                isNew
+                initialMode={mode}
+                initialCampaign={campaign || 'soviet'}
+            />
+        );
     }
 
     // Se for ID salvo no localStorage ou se o Supabase não estiver configurado, carrega no cliente
     if (id.startsWith("char_") || !isSupabaseConfigured) {
-        return <CharacterSheet characterId={id} />;
+        return <CharacterRouter characterId={id} initialCampaign={campaign} />;
     }
 
     // Carregar ficha existente do Supabase
@@ -53,5 +66,11 @@ export default async function CharacterPage({
         redirect("/");
     }
 
-    return <CharacterSheet initialData={character.data as any} characterId={String(character.id)} />;
+    return (
+        <CharacterRouter
+            initialData={character.data as any}
+            characterId={String(character.id)}
+            initialCampaign={(character.data as any)?.campaign || campaign}
+        />
+    );
 }

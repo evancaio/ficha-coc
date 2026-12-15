@@ -367,6 +367,42 @@ export const skillDescriptions: Record<string, SkillDetail> = {
     category: "Físicas",
     baseValue: 10,
     description: "Sobreviver em ambientes hostis (desertos, selvas, ártico): encontrar água potável, construir abrigos e evitar hipotermia."
+  },
+  "Pilotar (Batisfera)": {
+    name: "Pilotar (Batisfera)",
+    category: "Físicas",
+    baseValue: 1,
+    description: "Operar cápsulas pressurizadas do sistema Atlantic Express e batisferas particulares através das correntes abissais, docas alagadas e bloqueios de segurança de Rapture.",
+    examples: ["Atracagem de emergência em um túnel inundado de Neptune's Bounty", "Desviar de destroços ou minas submarinas entre distritos"]
+  },
+  "Ciência (Genética / Bioquímica)": {
+    name: "Ciência (Genética / Bioquímica)",
+    category: "Conhecimento",
+    baseValue: 1,
+    description: "Domínio científico sobre a lesma marinha do ADAM, síntese de Plasmids e Tônicos, análise de mutações de Splicers e estabilização celular de EVE.",
+    examples: ["Extrair ADAM bruto de tecidos de Splicer", "Identificar qual Plasmid causou os ferimentos em uma vítima"]
+  },
+  "Eletrônica": {
+    name: "Eletrônica",
+    category: "Técnicas",
+    baseValue: 1,
+    description: "Em Rapture (1958), permite invadir, reprogramar e causar curto-circuito em Câmeras de Segurança, Bots Voadores, Torretas, fechaduras magnéticas e máquinas Circus of Values / El Ammo Bandito.",
+    examples: ["Hackear um Bot de Segurança da Ryan Security para lutar ao seu lado", "Burlar os preços de uma máquina de vendas"]
+  },
+  "Barganha": {
+    name: "Barganha",
+    category: "Interpessoal",
+    baseValue: 5,
+    description: "Negociação dura no mercado negro de Rapture para adquirir mercadorias contrabandeadas da superfície, munições raras e frascos clandestinos de ADAM.",
+    examples: ["Negociar munição perfurante nas docas de Neptune's Bounty", "Trocar suprimentos médicos por informação em Apollo Square"]
+  },
+  "Splicing": {
+    name: "Splicing",
+    category: "Técnicas",
+    baseValue: "POD ÷ 5",
+    description: "Controle bioquímico e neurológico do ADAM no organismo. Usada para ativar Plasmids em combate (consome 1 Ação; puramente somático, funciona em silêncio ou embaixo d'água). Regra de Resistência (Teste Resistido): o grau de sucesso obtido em Splicing (Normal, Difícil ou Extremo) define o grau mínimo que o alvo precisa tirar para esquivar ou resistir.",
+    examples: ["Disparar Electro Bolt em um Splicer armado", "Capturar uma granada no ar com Telekinesis"],
+    pushConsequence: "Falha Crítica (Backfire): o efeito do Plasmid volta contra o próprio usuário (ex.: Electro Bolt atordoa você; Incinerate! incendeia suas roupas)."
   }
 };
 

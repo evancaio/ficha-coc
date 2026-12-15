@@ -102,6 +102,7 @@ export interface CharacterStatus {
 }
 
 export type GameMode = 'classic' | 'pulp';
+export type CampaignSetting = 'soviet' | 'rapture';
 
 export interface Archetype {
   id: string;
@@ -116,11 +117,28 @@ export interface Archetype {
 export interface PulpTalent {
   id: string;
   name: string;
-  category: 'Físico' | 'Mental' | 'Combate' | 'Diversos';
+  category: 'Físico' | 'Mental' | 'Combate' | 'Diversos' | 'Genético';
   description: string;
 }
 
+import type {
+  OwnedPlasmid,
+  OwnedTonic,
+  GeneBankSlots,
+  RaptureWeaponUpgradeState,
+  RaptureData
+} from '@/Call Of Rapture/raptureTypes';
+
+export type {
+  OwnedPlasmid,
+  OwnedTonic,
+  GeneBankSlots,
+  RaptureWeaponUpgradeState,
+  RaptureData
+};
+
 export interface Character {
+  campaign?: CampaignSetting;
   basicInfo: BasicInfo;
   characteristics: Characteristics;
   derivedStats: DerivedStats;
@@ -141,4 +159,7 @@ export interface Character {
   pulpTalents?: string[];
   archetypeSkillPoints?: number;
   selectedArchetypeSkills?: string[];
+
+  // Call of Rapture (BioShock Pulp 1958)
+  rapture?: RaptureData;
 }
