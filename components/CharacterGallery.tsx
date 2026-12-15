@@ -167,7 +167,7 @@ export default function CharacterGallery({
 
                                 <div className={hubStyles.raptureCardFooter}>
                                     <span className={hubStyles.adamPill}>
-                                        ADAM: {data.rapture?.adam ?? 0} · IS: {splicingIndex}
+                                        ADAM: {data.rapture?.adam ?? 0} · {plasmidsCount}P / {tonicsCount}T
                                     </span>
                                     <span>
                                         {character.updatedAt

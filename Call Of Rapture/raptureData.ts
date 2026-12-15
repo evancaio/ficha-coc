@@ -13,7 +13,7 @@ export const raptureExtraSkills: SkillDefinition[] = [
 ];
 
 export const raptureSkills: SkillDefinition[] = [
-    ...baseClassicSkills,
+    ...baseClassicSkills.filter(s => s.name !== 'Mythos de Cthulhu'),
     ...raptureExtraSkills
 ].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
 
@@ -237,13 +237,13 @@ export const raptureArchetypes: Archetype[] = [
     }
 ];
 
-// 4. Talentos Pulp de Rapture (Escolha 2)
+// 4. Talentos Pulp de Rapture (Capítulo 6: Combate/Sobrevivência + 3 Novos de Rapture)
 export const raptureTalents: PulpTalent[] = [
     {
         id: 'tolerancia-adam',
         name: 'Tolerância ao ADAM',
         category: 'Genético',
-        description: 'Seu Índice de Splicing (IS) é reduzido em 2 pontos para fins de Fissura e Degeneração, e você recebe +1 Dado de Bônus para resistir a memórias genéticas.'
+        description: 'Reduz em 1 ponto a perda permanente de Sanidade Máxima ao comprar Plasmids/Tônicos (mín. 1) e concede +1 Dado de Bônus contra testes de abstinência e loucura por ADAM.'
     },
     {
         id: 'reserva-eve-ampliada',
@@ -261,7 +261,7 @@ export const raptureTalents: PulpTalent[] = [
         id: 'duro-de-matar',
         name: 'Duro de Matar (Hard Boiled)',
         category: 'Físico',
-        description: 'Reduz em 2 pontos todo dano físico sofrido por ataques corpo a corpo ou balas (acumula até +3 no máximo com Armored Shell a critério do Guardião).'
+        description: 'Reduz em 2 pontos todo dano físico sofrido por ataques corpo a corpo ou balas.'
     },
     {
         id: 'mente-de-aco',
@@ -274,6 +274,18 @@ export const raptureTalents: PulpTalent[] = [
         name: 'Saque Rápido (Quick Draw)',
         category: 'Combate',
         description: 'Pode sacar uma arma de fogo ou preparar/trocar um Plasmid ativo sem gastar ação no início do combate.'
+    },
+    {
+        id: 'duas-armas',
+        name: 'Duas Armas',
+        category: 'Combate',
+        description: 'Permite empunhar e atacar com duas armas leves (ou arma + Plasmid) reduzindo penalidades de ação múltipla conforme Pulp Cthulhu.'
+    },
+    {
+        id: 'resiliente',
+        name: 'Resiliente',
+        category: 'Físico',
+        description: 'Pode gastar 10 pontos de Sorte para evitar ou anular uma Lesão Grave em combate.'
     }
 ];
 
@@ -310,7 +322,7 @@ export const rapturePlasmids: PlasmidDefinition[] = [
         synergy: 'Alvos na água sofrem DANO DOBRADO e atordoam sem teste. Máquinas/Câmeras/Bots ficam desativados por 1D3 rodadas (Nív. 1) ou 1D4+1 rodadas (Nív. 2–3).',
         levels: [
             { level: 1, eveCost: 2, adamCost: 70, range: '15m', effect: '1D6 de dano + atordoado por 1 rodada (não age; CON para resistir).' },
-            { level: 2, eveCost: 3, adamCost: 110, range: '25m', effect: '2D6 de dano + atordoado por 1 rodada (CON Difícil — metade da CON).' },
+            { level: 2, eveCost: 3, adamCost: 110, range: '25m', effect: '2D6 de dano + atordoado por 1 rodada (alvo tem 1 Dado de Penalidade na CON).' },
             { level: 3, eveCost: 4, adamCost: 160, range: '25m', effect: '2D6 de dano + arco salta para 1 alvo extra a até 3m, causando 1D6 de dano e atordoamento (CON).' }
         ]
     },
@@ -381,8 +393,8 @@ export const rapturePlasmids: PlasmidDefinition[] = [
         tagline: '"Deixe que atirem no outro você!"',
         color: '#2dd4bf',
         iconType: 'dummy',
-        attackRoll: 'Splicing (INT Difícil do inimigo percebe)',
-        synergy: 'Inimigos, Câmeras e Bots priorizam a isca; percebem o truque apenas com teste de INT Difícil (metade da INT).',
+        attackRoll: 'Splicing (Resistido por INT do inimigo)',
+        synergy: 'Inimigos, Câmeras e Bots priorizam a isca; percebem o truque com teste resistido de INT.',
         levels: [
             { level: 1, eveCost: 2, adamCost: 60, range: '15m', effect: 'Projeta ilusão sonora e visual por 3 rodadas.' },
             { level: 2, eveCost: 2, adamCost: 100, range: '15m', effect: 'Dura 5 rodadas.' },
@@ -397,11 +409,24 @@ export const rapturePlasmids: PlasmidDefinition[] = [
         color: '#f43f5e',
         iconType: 'rage',
         attackRoll: 'Splicing (Resistido por POD do alvo)',
-        synergy: 'No Nível 2, o alvo testa POD Difícil (+1 Dado de Penalidade). Devastador para fazer Splicers atacarem uns aos outros ou um Big Daddy.',
+        synergy: 'No Nível 2, o alvo testa POD com 1 Dado de Penalidade. Devastador para fazer Splicers atacarem uns aos outros ou um Big Daddy.',
         levels: [
             { level: 1, eveCost: 2, adamCost: 65, range: '20m', effect: 'Alvo faz teste resistido de POD; se falhar, entra em fúria por 3 rodadas atacando o ser vivo mais próximo.' },
-            { level: 2, eveCost: 2, adamCost: 105, range: '20m', effect: 'Alvo testa POD Difícil (+1 Dado de Penalidade); fúria dura 3 rodadas.' },
-            { level: 3, eveCost: 3, adamCost: 155, range: '20m', effect: 'Afeta até 2 alvos próximos (POD Difícil) por 3 rodadas.' }
+            { level: 2, eveCost: 2, adamCost: 105, range: '20m', effect: 'Alvo testa POD com 1 Dado de Penalidade; fúria dura 3 rodadas.' },
+            { level: 3, eveCost: 3, adamCost: 155, range: '20m', effect: 'Afeta até 2 alvos próximos (POD com 1 Dado de Penalidade) por 3 rodadas.' }
+        ]
+    },
+    {
+        id: 'security-bullseye',
+        name: 'Security Bullseye',
+        ptName: 'Alvo de Segurança',
+        tagline: '"Vire os olhos e metralhadoras da Ryan Security contra seus inimigos!"',
+        color: '#e6c579',
+        iconType: 'dummy',
+        attackRoll: 'Splicing (Somático)',
+        synergy: 'Funciona em silêncio total mesmo com Câmeras e Bots já em alerta.',
+        levels: [
+            { level: 1, eveCost: 1, adamCost: 60, range: '20m', effect: 'Marca um inimigo; por 1 rodada, todas as Câmeras, Bots e Torretas próximas atacam esse alvo.' }
         ]
     }
 ];
@@ -412,6 +437,7 @@ export interface TonicDefinition {
     name: string;
     category: 'Físico' | 'Engenharia' | 'Combate';
     adamCost: number;
+    sanCost?: number; // Padrão 2; ex: One-Two Punch = 6
     effect: string;
     skillBonus?: { skill: string; bonus: number };
     statBonus?: { mov?: number; armor?: number };
@@ -472,6 +498,20 @@ export const raptureTonics: TonicDefinition[] = [
         adamCost: 40,
         effect: 'Reduz pela metade a duração de todos os alertas de Bots de Segurança.'
     },
+    {
+        id: 'scrounger',
+        name: 'Scrounger (Garimpeiro)',
+        category: 'Engenharia',
+        adamCost: 50,
+        effect: 'Gaste 5 pontos de Sorte ao vasculhar uma sala para achar 1 EVE Hypo ou 1D4 balas extras.'
+    },
+    {
+        id: 'photographers-eye',
+        name: "Photographer's Eye",
+        category: 'Engenharia',
+        adamCost: 55,
+        effect: 'Ao encontrar tipo de inimigo já derrotado/estudado, faça Teste Resistido de Fotografia/Encontrar vs POD do alvo: se vencer, ganha +1 Dado de Bônus em 1 ataque/rodada contra ele até cair (se falhar, bloqueia por 24h).'
+    },
     // Combate
     {
         id: 'wrench-jockey',
@@ -494,6 +534,14 @@ export const raptureTonics: TonicDefinition[] = [
         category: 'Combate',
         adamCost: 60,
         effect: 'Ao sofrer ataque corpo a corpo, o agressor recebe 1D4 de dano elétrico e testa CON ou fica Atordoado.'
+    },
+    {
+        id: 'combo-1-2',
+        name: 'One-Two Punch',
+        category: 'Combate',
+        adamCost: 100,
+        sanCost: 6,
+        effect: 'Permite usar 1 Plasmid + 1 Ataque na mesma rodada gastando o Movimento e sofrendo 1 Dado de Penalidade nos dois testes.'
     }
 ];
 
@@ -635,6 +683,14 @@ export function getUpgradesForWeapon(weaponName: string): WeaponUpgradeOption[] 
     return weaponSpecificUpgrades[weaponName] || [];
 }
 
+export const rapturePriceTable = [
+    { item: 'EVE Hypo (recupera 1D6+2 EVE)', price: '$20' },
+    { item: 'Kit Médico (recupera 1D6+1 PV)', price: '$20' },
+    { item: 'Munição Comum (1 pente / caixa)', price: '$12 – $18' },
+    { item: 'Munição Especial (Antipessoal / Perfurante / Chumbo Elétrico)', price: '$30 – $45' },
+    { item: 'Upgrade Power to the People (peças no mercado negro)', price: '$100' }
+];
+
 export const raptureSupplies: Omit<InventoryItem, 'id'>[] = [
     {
         name: 'Seringa de EVE (EVE Hypo)',
@@ -721,53 +777,156 @@ export const rapturePsychosisTable = [
 ];
 
 export const raptureBestiary = [
+    // SPLICERS (8 Fichas)
     {
         category: 'Splicers',
-        name: 'Thuggish Splicer (Brutamontes)',
-        stats: 'PV 14 · MOV 8 · Armadura 0 · FOR 65 / CON 60 / DES 50 / POD 35',
-        attacks: 'Cano de Ferro / Chave Inglesa (55%, 1D6+1D4) · Arremesso (40%, 1D4) · Esquiva 30%',
-        notes: 'Ataca em bandos de 2–4 em becos escuros e plataformas de Batisfera.'
-    },
-    {
-        category: 'Splicers',
-        name: 'Leadhead Splicer (Armado)',
-        stats: 'PV 13 · MOV 8 · Armadura 0 · FOR 50 / CON 55 / DES 60 / POD 40',
-        attacks: 'Revólver .38 (50%, 1D10) ou Tommy Gun (45%, 1D10+2) · Esquiva 35%',
-        notes: 'Usa cobertura tática e recua atirando quando ferido.'
+        name: '1. Thuggish Splicer (Brutamontes)',
+        stats: 'FOR 65 | CON 60 | TAM 65 | DES 50 | INT 40 | POD 35 · PV 12 | MOV 8 | Armadura 0 | BD +1D4',
+        attacks: 'Cano/Chave Inglesa 55% (1D6+1D4); Arremesso 40% (1D4). Esquiva: 30%.',
+        notes: 'Sanidade: 0/1D4.'
     },
     {
         category: 'Splicers',
-        name: 'Spider Splicer (Escalador)',
-        stats: 'PV 15 · MOV 10 · Armadura 0 · FOR 60 / CON 55 / DES 80 / POD 45',
-        attacks: 'Ganchos Cirúrgicos (65%, 1D6+1D4, 2 ataques/rodada) · Gancho Arremessado (55%, 1D6) · Esquiva 50%',
-        notes: 'Anda por tetos e colunas sem teste; +1 Dado de Bônus em Furtividade na penumbra.'
+        name: '2. Leadhead Splicer (Armado)',
+        stats: 'FOR 50 | CON 55 | TAM 55 | DES 60 | INT 45 | POD 40 · PV 11 | MOV 8 | Armadura 0 | BD 0',
+        attacks: 'Revólver .38 50% (1D10) ou Tommy 45% (1D10+2). Esquiva: 35%.',
+        notes: 'Sanidade: 0/1D4.'
     },
     {
         category: 'Splicers',
-        name: 'Houdini Splicer (Plasmids)',
-        stats: 'PV 12 · EVE 12 · MOV 8 · FOR 40 / CON 45 / DES 65 / POD 75',
-        attacks: 'Bola de Fogo ou Gelo (60%, 2D6 + efeito elemental) · Teleporte em névoa (2 EVE, até 15m, 1x/rodada)',
-        notes: 'Desaparece em fumaça carmesim antes ou logo após disparar.'
+        name: '3. Spider Splicer (Escalador)',
+        stats: 'FOR 60 | CON 55 | TAM 55 | DES 80 | INT 50 | POD 45 · PV 11 | MOV 10 | Armadura 0 | BD +1D4',
+        attacks: '2× Ganchos Cirúrgicos 65% (1D6+1D4); Arremesso 55% (1D6). Esquiva: 50%.',
+        notes: 'Escala tetos. Sanidade: 1/1D4.'
     },
     {
-        category: 'Big Daddies',
-        name: 'Bouncer (Escafandro com Broca)',
-        stats: 'PV 42 · MOV 7 · Armadura 6 · FOR 95 / CON 90 / TAM 90 / DES 45 / POD 50',
-        attacks: 'Broca Gigante (70%, 3D6+2D6; Extremo perfura e prende) · Investida Sísmica (60%, 2D6+1D6 + derruba)',
-        notes: 'Neutro a menos que provocado ou se chegarem perto da Little Sister. Vulnerável a Electro Bolt e Munição Perfurante.'
+        category: 'Splicers',
+        name: '4. Houdini Splicer (Teleporte)',
+        stats: 'FOR 40 | CON 45 | TAM 50 | DES 65 | INT 65 | POD 75 · PV 10 | EVE 15 | MOV 8 | Armadura 0',
+        attacks: 'Bola de Fogo/Gelo 60% (2D6). Esquiva: 45%.',
+        notes: 'Especial: Teleporta até 15m por 2 EVE. Sanidade: 1/1D6.'
     },
     {
-        category: 'Big Daddies',
-        name: 'Rosie (Rebitador Pesado)',
-        stats: 'PV 38 · MOV 6 · Armadura 5 · FOR 85 / CON 85 / TAM 85 / DES 55 / POD 50',
-        attacks: 'Pistola de Rebites (65%, 2D8, 25m) · Mina de Proximidade (3D6 em raio de 3m)',
-        notes: 'Combate à distância implacável; protege rotas de colheita de ADAM.'
+        category: 'Splicers',
+        name: '5. Nitro Splicer (Explosivos)',
+        stats: 'FOR 45 | CON 50 | TAM 55 | DES 60 | INT 50 | POD 40 · PV 10 | MOV 8 | Armadura 0',
+        attacks: 'Coquetel Molotov / Granada 55% (3D6 área 3m). Esquiva: 40%.',
+        notes: 'Foge se encurralado. Sanidade: 0/1D4.'
     },
     {
-        category: 'Segurança',
-        name: 'Câmera & Bot de Segurança (Ryan Security)',
-        stats: 'Câmera: PV 6, Armadura 2 (Percepção 60%) · Bot Voador: PV 12, MOV 10, Armadura 3',
-        attacks: 'Bot: Metralhadora Leve (55%, 1D8)',
-        notes: 'Câmera chama 2 Bots após 2 rodadas de detecção. Ambos podem ser desativados com Electro Bolt e hackeados com Eletrônica.'
+        category: 'Splicers',
+        name: '6. Brute Splicer (Gigante Mutante)',
+        stats: 'FOR 90 | CON 85 | TAM 90 | DES 40 | INT 30 | POD 35 · PV 22 | MOV 7 | Armadura 2 | BD +2D6',
+        attacks: 'Esmagar 65% (1D6+2D6); Investida 55% (2D6+1D6, derruba). Esquiva: 20%.',
+        notes: 'Sanidade: 1/1D6.'
+    },
+    {
+        category: 'Splicers',
+        name: '7. Wader Splicer (Anfíbio)',
+        stats: 'FOR 55 | CON 65 | TAM 55 | DES 70 | INT 40 | POD 40 · PV 12 | MOV 8 (Nado 10) | Armadura 1',
+        attacks: 'Arpão/Faca 60% (1D6+1D4). Esquiva: 45%.',
+        notes: 'Embosca em áreas alagadas. Sanidade: 0/1D4.'
+    },
+    {
+        category: 'Splicers',
+        name: '8. Lady Smith (Splicer de Fort Frolic)',
+        stats: 'FOR 45 | CON 50 | TAM 50 | DES 70 | INT 55 | POD 50 · PV 10 | MOV 8 | Armadura 0',
+        attacks: 'Lâmina Oculta 60% (1D6+2); Pistola .38 50% (1D10). Esquiva: 45%.',
+        notes: 'Finge ser cidadã comum. Sanidade: 0/1D4.'
+    },
+
+    // BIG DADDIES & LITTLE SISTERS (7 Fichas)
+    {
+        category: 'Big Daddies & Little Sisters',
+        name: '9. Big Daddy — Bouncer',
+        stats: 'FOR 95 | CON 90 | TAM 90 | DES 45 | INT 40 | POD 50 · PV 36 | MOV 7 | Armadura 6 | BD +2D6',
+        attacks: 'Broca Gigante 70% (3D6+2D6); Investida 60% (2D6+1D6, derruba).',
+        notes: 'Imune a atordoamento comum. Sanidade: 1/1D6.'
+    },
+    {
+        category: 'Big Daddies & Little Sisters',
+        name: '10. Big Daddy — Rosie',
+        stats: 'FOR 85 | CON 85 | TAM 85 | DES 55 | INT 45 | POD 50 · PV 34 | MOV 6 | Armadura 5 | BD +1D6',
+        attacks: 'Pistola de Rebites 65% (2D8, 25m); Mina de Proximidade (3D6 área 3m).',
+        notes: 'Sanidade: 1/1D6.'
+    },
+    {
+        category: 'Big Daddies & Little Sisters',
+        name: '11. Big Daddy — Rumbler',
+        stats: 'FOR 90 | CON 90 | TAM 95 | DES 40 | INT 40 | POD 50 · PV 38 | MOV 6 | Armadura 6',
+        attacks: 'Lançador de Foguetes 60% (4D6 área 3m); Mini-Torreta portátil (1D8/rodada).',
+        notes: 'Sanidade: 1/1D6.'
+    },
+    {
+        category: 'Big Daddies & Little Sisters',
+        name: '12. Big Daddy — Alpha Series',
+        stats: 'FOR 80 | CON 80 | TAM 75 | DES 60 | INT 50 | POD 65 · PV 28 | EVE 13 | MOV 8 | Armadura 4',
+        attacks: 'Broca Leve 65% (2D6+1D6); Plasmids (Incinerate! / Electro Bolt 60%).',
+        notes: 'Rápido e instável. Sanidade: 1/1D6.'
+    },
+    {
+        category: 'Big Daddies & Little Sisters',
+        name: '13. Big Daddy — Lancer',
+        stats: 'FOR 85 | CON 85 | TAM 85 | DES 55 | INT 50 | POD 55 · PV 34 | MOV 7 | Armadura 6',
+        attacks: 'Lança de Íons 65% (2D10); Clarão Cegante (CON ou 1 Dado de Penalidade por 2 rodadas).',
+        notes: 'Sanidade: 1/1D6.'
+    },
+    {
+        category: 'Big Daddies & Little Sisters',
+        name: '14. Big Sister (Caçadora)',
+        stats: 'FOR 75 | CON 75 | TAM 65 | DES 90 | INT 60 | POD 75 · PV 28 | EVE 15 | MOV 11 | Armadura 3',
+        attacks: 'Seringa/Garra 75% (2D6+1D4); Incinerate! / Telekinesis 70%. Esquiva: 65%.',
+        notes: 'Sanidade: 1/1D8.'
+    },
+    {
+        category: 'Big Daddies & Little Sisters',
+        name: '15. Little Sister',
+        stats: 'FOR 20 | CON 50 | TAM 30 | DES 60 | INT 40 | POD 50 · PV 8 | MOV 6 | Armadura 0',
+        attacks: 'Não ataca.',
+        notes: 'Especial: Qualquer ameaça contra ela enfurece o Big Daddy imediatamente.'
+    },
+
+    // SEGURANÇA & FACÇÕES (6 Fichas)
+    {
+        category: 'Segurança & Facções',
+        name: '16. Câmera de Segurança',
+        stats: 'PV 6 | Armadura 2 | Percepção 60%',
+        attacks: 'Se detectar intruso por 2 rodadas, chama 2 Bots de Segurança em 1D3 rodadas.',
+        notes: 'Vulnerável a Electro Bolt e hacking.'
+    },
+    {
+        category: 'Segurança & Facções',
+        name: '17. Bot de Segurança (Metralhadora)',
+        stats: 'DES 65 | PV 12 | MOV 10 (Voo) | Armadura 3',
+        attacks: 'Metralhadora Leve 55% (1D8).',
+        notes: 'Desativa com Electro Bolt ou hacking.'
+    },
+    {
+        category: 'Segurança & Facções',
+        name: '18. Torreta de Metralhadora',
+        stats: 'DES 50 | PV 15 | MOV 0 | Armadura 4',
+        attacks: 'Rajada 60% (1D10+2).',
+        notes: 'Pode ser hackeada para atacar inimigos.'
+    },
+    {
+        category: 'Segurança & Facções',
+        name: '19. Torreta de Foguetes',
+        stats: 'DES 45 | PV 18 | MOV 0 | Armadura 4',
+        attacks: 'Foguete 55% (4D6 área 3m).',
+        notes: 'Recarrega por 1 rodada após disparar.'
+    },
+    {
+        category: 'Segurança & Facções',
+        name: '20. Guarda da Ryan Security',
+        stats: 'FOR 65 | CON 60 | TAM 65 | DES 55 | INT 50 | POD 45 · PV 13 | MOV 8 | Armadura 1 (Colete)',
+        attacks: 'Pistola .38 60% (1D10) ou Cassetete 55% (1D6+1D4). Esquiva: 35%.',
+        notes: 'Patrulha de toque de recolher de Rapture.'
+    },
+    {
+        category: 'Segurança & Facções',
+        name: '21. Contrabandista de Atlas',
+        stats: 'FOR 55 | CON 55 | TAM 55 | DES 65 | INT 55 | POD 50 · PV 11 | MOV 8 | Armadura 0',
+        attacks: 'Escopeta 55% (4D6/2D6/1D6) ou Faca 50% (1D4+2). Esquiva: 45%.',
+        notes: 'Opera nas docas de Neptune\'s Bounty e túneis de serviço.'
     }
 ];

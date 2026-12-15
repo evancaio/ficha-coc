@@ -5,6 +5,7 @@ export interface OwnedPlasmid {
   level: 1 | 2 | 3;
   equipped: boolean;
   adamSpent?: number; // Total de ADAM investido para reembolso ao vender/desfazer
+  sanCost?: number; // Custo real aplicado na Sanidade Máxima (para reembolso exato)
 }
 
 export interface OwnedTonic {
@@ -12,6 +13,7 @@ export interface OwnedTonic {
   category: 'Físico' | 'Engenharia' | 'Combate';
   equipped: boolean;
   adamSpent?: number; // ADAM gasto para reembolso ao vender/desfazer
+  sanCost?: number; // Custo real aplicado na Sanidade Máxima (para reembolso exato)
 }
 
 export interface GeneBankSlots {

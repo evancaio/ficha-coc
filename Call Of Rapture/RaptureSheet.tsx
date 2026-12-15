@@ -23,7 +23,7 @@ import {
     raptureArchetypes, raptureTalents,
     rapturePlasmids, raptureTonics,
     raptureWeapons, raptureSpecialAmmo, getUpgradesForWeapon,
-    raptureSupplies, raptureDistricts, raptureFactions,
+    rapturePriceTable, raptureSupplies, raptureDistricts, raptureFactions,
     geneticEchoesTable, rapturePsychosisTable, raptureBestiary, PlasmidDefinition
 } from './raptureData';
 import { downloadBookStylePdf } from '@/utils/pdfExport';
@@ -77,6 +77,7 @@ export default function RaptureSheet({ initialData, characterId: initialCharacte
     const [showBookSheetModal, setShowBookSheetModal] = useState(false);
     const [skillSearch, setSkillSearch] = useState('');
     const [showKeeperBestiary, setShowKeeperBestiary] = useState(false);
+    const [bestiaryFilter, setBestiaryFilter] = useState<string>('Todos');
     const [backupText, setBackupText] = useState('');
 
     // Custom Weapon / Custom Item inputs
@@ -166,7 +167,7 @@ export default function RaptureSheet({ initialData, characterId: initialCharacte
     };
 
     const syncRaptureSkills = (existing: Skill[], requiredNames: string[], chars: Characteristics): Skill[] => {
-        const result = existing.slice();
+        const result = existing.filter(s => s.name !== 'Mythos de Cthulhu').slice();
         const existingSet = new Set(result.map(s => s.name));
         for (const def of raptureSkills) {
             if (!existingSet.has(def.name)) {
@@ -268,18 +269,17 @@ export default function RaptureSheet({ initialData, characterId: initialCharacte
     const maxEve = Math.floor(character.characteristics.POW / 5) + (hasEveTalent ? 4 : 0) + (rap.eveMaxBonus || 0);
     const currentEve = Math.min(rap.eveCurrent ?? maxEve, maxEve);
 
-    // Índice de Splicing (IS): +2 por Plasmid adquirido, +1 por Tônico adquirido (-2 efetivo com Tolerância ao ADAM)
-    const rawSplicingIndex = rap.ownedPlasmids.length * 2 + rap.ownedTonics.length;
-    const effectiveSplicingIndex = Math.max(0, rawSplicingIndex - (hasAdamTolerance ? 2 : 0));
-    const cravingThreshold = Math.floor(character.characteristics.CON / 10);
-    const degenThreshold = Math.floor(character.characteristics.CON / 5);
-
-    const splicingState: 'stable' | 'craving' | 'degen' =
-        effectiveSplicingIndex >= degenThreshold && degenThreshold > 0
-            ? 'degen'
-            : effectiveSplicingIndex > cravingThreshold
-                ? 'craving'
-                : 'stable';
+    // Degeneração unificada na Sanidade: -5 SAN Máx por Plasmid, -2 SAN Máx por Tônico (-1 com Tolerância ao ADAM, mín. 1)
+    const plasmidSanPenalty = rap.ownedPlasmids.reduce((sum, p) => sum + (p.sanCost ?? (hasAdamTolerance ? 4 : 5)), 0);
+    const tonicSanPenalty = rap.ownedTonics.reduce((sum, t) => {
+        const tDef = raptureTonics.find(td => td.id === t.id);
+        const defCost = Math.max(1, (tDef?.sanCost ?? 2) - (hasAdamTolerance ? 1 : 0));
+        return sum + (t.sanCost ?? defCost);
+    }, 0);
+    const totalSanPenalty = plasmidSanPenalty + tonicSanPenalty;
+    const totalGeneticMods = rap.ownedPlasmids.length + rap.ownedTonics.length;
+    const hasGeneticMods = totalGeneticMods > 0;
+    const inWithdrawalRisk = totalGeneticMods >= 3 || character.derivedStats.currentSAN < (character.derivedStats.SAN / 2);
 
     const totalArmor = (isTonicEquipped('armored-shell') ? 2 : 0) + (hasHardBoiled ? 2 : 0);
     const effectiveMov = character.derivedStats.movementRate + (isTonicEquipped('sports-boost') ? 1 : 0);
@@ -628,11 +628,19 @@ export default function RaptureSheet({ initialData, characterId: initialCharacte
             }
             const equippedCount = rap.ownedPlasmids.filter(p => p.equipped).length;
             const autoEquip = equippedCount < rap.geneBankSlots.plasmids;
-            updateRapture({
-                adam: rap.adam - cost,
-                ownedPlasmids: [...rap.ownedPlasmids, { id: pDef.id, level: 1, equipped: autoEquip, adamSpent: cost }]
-            });
-            announceRadio(`🧬 ${pDef.name} Nível 1 recombinado no seu DNA! (+2 Índice de Splicing)${autoEquip ? ' · Instalado em slot ativo.' : ''}`);
+            const sanLoss = Math.max(1, 5 - (hasAdamTolerance ? 1 : 0));
+            const nextMaxSan = Math.max(0, character.derivedStats.SAN - sanLoss);
+            const nextCurSan = Math.min(character.derivedStats.currentSAN, nextMaxSan);
+            setCharacter(prev => ({
+                ...prev,
+                derivedStats: { ...prev.derivedStats, SAN: nextMaxSan, currentSAN: nextCurSan },
+                rapture: {
+                    ...(prev.rapture || DEFAULT_RAPTURE_DATA),
+                    adam: rap.adam - cost,
+                    ownedPlasmids: [...rap.ownedPlasmids, { id: pDef.id, level: 1, equipped: autoEquip, adamSpent: cost, sanCost: sanLoss }]
+                }
+            }));
+            announceRadio(`🧬 ${pDef.name} Nível 1 instalado! (-${sanLoss} Sanidade Máxima permanente · faça teste de SAN 1/1D6!)${autoEquip ? ' · Ativo em slot.' : ''}`);
         } else if (existing.level < 3) {
             const nextLevel = (existing.level + 1) as 2 | 3;
             const lvlData = pDef.levels.find(l => l.level === nextLevel)!;
@@ -673,11 +681,18 @@ export default function RaptureSheet({ initialData, characterId: initialCharacte
         const existing = rap.ownedPlasmids.find(p => p.id === pDef.id);
         if (!existing) return;
         const refund = existing.adamSpent ?? getDefaultPlasmidCostUpTo(pDef, existing.level);
-        updateRapture({
-            adam: rap.adam + refund,
-            ownedPlasmids: rap.ownedPlasmids.filter(p => p.id !== pDef.id)
-        });
-        announceRadio(`♻️ ${pDef.name} removido do Gene Bank (-2 Índice de Splicing)${refund > 0 ? ` · +${refund} ADAM devolvido!` : '.'}`);
+        const restoredSan = existing.sanCost ?? (hasAdamTolerance ? 4 : 5);
+        const restoredMaxSan = Math.min(99, character.derivedStats.SAN + restoredSan);
+        setCharacter(prev => ({
+            ...prev,
+            derivedStats: { ...prev.derivedStats, SAN: restoredMaxSan },
+            rapture: {
+                ...(prev.rapture || DEFAULT_RAPTURE_DATA),
+                adam: rap.adam + refund,
+                ownedPlasmids: rap.ownedPlasmids.filter(p => p.id !== pDef.id)
+            }
+        }));
+        announceRadio(`♻️ ${pDef.name} removido (+${restoredSan} Sanidade Máxima restaurada)${refund > 0 ? ` · +${refund} ADAM devolvido!` : '.'}`);
     };
 
     const handleToggleEquipPlasmid = (plasmidId: string) => {
@@ -707,11 +722,20 @@ export default function RaptureSheet({ initialData, characterId: initialCharacte
         const equippedInCat = rap.ownedTonics.filter(t => t.category === tDef.category && t.equipped).length;
         const autoEquip = equippedInCat < rap.geneBankSlots[slotKey];
 
-        updateRapture({
-            adam: rap.adam - cost,
-            ownedTonics: [...rap.ownedTonics, { id: tDef.id, category: tDef.category, equipped: autoEquip, adamSpent: cost }]
-        });
-        announceRadio(`🧪 Tônico ${tDef.name} sintetizado! (+1 Índice de Splicing)${autoEquip ? ' · Equipado no Gene Bank.' : ''}`);
+        const baseSanCost = tDef.sanCost ?? 2;
+        const sanLoss = Math.max(1, baseSanCost - (hasAdamTolerance ? 1 : 0));
+        const nextMaxSan = Math.max(0, character.derivedStats.SAN - sanLoss);
+        const nextCurSan = Math.min(character.derivedStats.currentSAN, nextMaxSan);
+        setCharacter(prev => ({
+            ...prev,
+            derivedStats: { ...prev.derivedStats, SAN: nextMaxSan, currentSAN: nextCurSan },
+            rapture: {
+                ...(prev.rapture || DEFAULT_RAPTURE_DATA),
+                adam: rap.adam - cost,
+                ownedTonics: [...rap.ownedTonics, { id: tDef.id, category: tDef.category, equipped: autoEquip, adamSpent: cost, sanCost: sanLoss }]
+            }
+        }));
+        announceRadio(`🧪 Tônico ${tDef.name} sintetizado! (-${sanLoss} Sanidade Máxima permanente)${autoEquip ? ' · Equipado no Gene Bank.' : ''}`);
     };
 
     const handleSellOrRemoveTonic = (tonicId: string) => {
@@ -719,12 +743,38 @@ export default function RaptureSheet({ initialData, characterId: initialCharacte
         const tDef = raptureTonics.find(t => t.id === tonicId);
         if (!existing || !tDef) return;
         const refund = existing.adamSpent ?? tDef.adamCost;
+        const restoredSan = existing.sanCost ?? Math.max(1, (tDef.sanCost ?? 2) - (hasAdamTolerance ? 1 : 0));
+        const restoredMaxSan = Math.min(99, character.derivedStats.SAN + restoredSan);
 
-        updateRapture({
-            adam: rap.adam + refund,
-            ownedTonics: rap.ownedTonics.filter(t => t.id !== tonicId)
-        });
-        announceRadio(`♻️ Tônico ${tDef.name} vendido/removido (-1 Índice de Splicing)${refund > 0 ? ` · +${refund} ADAM devolvido!` : '.'}`);
+        setCharacter(prev => ({
+            ...prev,
+            derivedStats: { ...prev.derivedStats, SAN: restoredMaxSan },
+            rapture: {
+                ...(prev.rapture || DEFAULT_RAPTURE_DATA),
+                adam: rap.adam + refund,
+                ownedTonics: rap.ownedTonics.filter(t => t.id !== tonicId)
+            }
+        }));
+        announceRadio(`♻️ Tônico ${tDef.name} vendido/removido (+${restoredSan} Sanidade Máxima restaurada)${refund > 0 ? ` · +${refund} ADAM devolvido!` : '.'}`);
+    };
+
+    const handleTriggerScrounger = () => {
+        const curLuck = character.derivedStats.currentLUCK ?? character.derivedStats.LUCK;
+        if (curLuck < 5) {
+            announceRadio('⚠️ Sorte insuficiente para acionar Scrounger (exige 5 pontos de Sorte).');
+            return;
+        }
+        const findHypo = Math.random() < 0.5;
+        const bullets = Math.floor(Math.random() * 4) + 1;
+        setCharacter(prev => ({
+            ...prev,
+            derivedStats: { ...prev.derivedStats, currentLUCK: curLuck - 5 }
+        }));
+        announceRadio(
+            findHypo
+                ? '🔍 Scrounger (-5 Sorte): Você encontrou +1 EVE Hypo escondida na sala!'
+                : `🔍 Scrounger (-5 Sorte): Você encontrou +${bullets} balas extras no compartimento!`
+        );
     };
 
     const handleToggleEquipTonic = (tonicId: string) => {
@@ -1034,11 +1084,11 @@ export default function RaptureSheet({ initialData, characterId: initialCharacte
                             </div>
                         </div>
 
-                        {/* 3. SANIDADE & SPLICING */}
+                        {/* 3. SANIDADE (UNIFICADA COM SPLICING) */}
                         <div className={styles.vitalCard}>
                             <div className={styles.vitalTop}>
                                 <span className={styles.vitalLabel}>
-                                    <Brain size={13} color="#2dd4bf" /> Sanidade &amp; IS
+                                    <Brain size={13} color="#4a8c84" /> Sanidade
                                 </span>
                                 <span className={styles.vitalNumber}>
                                     {character.derivedStats.currentSAN} <small style={{ fontSize: '13px', color: '#9ca3af' }}>/ {character.derivedStats.SAN}</small>
@@ -1060,20 +1110,24 @@ export default function RaptureSheet({ initialData, characterId: initialCharacte
                                     <button
                                         type="button"
                                         className={styles.miniBtn}
-                                        onClick={() => setCharacter(p => ({ ...p, derivedStats: { ...p.derivedStats, currentSAN: Math.min(99, p.derivedStats.currentSAN + 1) } }))}
+                                        onClick={() => setCharacter(p => ({ ...p, derivedStats: { ...p.derivedStats, currentSAN: Math.min(character.derivedStats.SAN, p.derivedStats.currentSAN + 1) } }))}
                                     >+1</button>
                                 </div>
                                 <span
                                     className={
-                                        splicingState === 'degen'
+                                        inWithdrawalRisk
                                             ? styles.splicingBadgeDegen
-                                            : splicingState === 'craving'
+                                            : hasGeneticMods
                                                 ? styles.splicingBadgeCraving
                                                 : styles.splicingBadgeStable
                                     }
-                                    title={`Índice de Splicing Efetivo: ${effectiveSplicingIndex} (Fissura > ${cravingThreshold} | Degeneração ≥ ${degenThreshold})`}
+                                    title="Cada Plasmid reduz -5 SAN Máx e cada Tônico -2 SAN Máx (-1 com Tolerância ao ADAM). Com 3+ modificações ou SAN < metade, entra em abstinência após 12h sem se injetar."
                                 >
-                                    IS {effectiveSplicingIndex} · {splicingState === 'degen' ? 'Degeneração!' : splicingState === 'craving' ? 'Fissura' : 'Estável'}
+                                    {inWithdrawalRisk
+                                        ? `Abstinência 12h · -${totalSanPenalty} Máx`
+                                        : hasGeneticMods
+                                            ? `-${totalSanPenalty} SAN Máx (${totalGeneticMods} mods)`
+                                            : 'Sem Splicing'}
                                 </span>
                             </div>
                         </div>
@@ -1679,7 +1733,7 @@ export default function RaptureSheet({ initialData, characterId: initialCharacte
                                 </h2>
                                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                                     <span style={{ fontSize: '11px', color: 'var(--rap-muted)' }}>
-                                        Instalar novo Plasmid: <strong>SAN 1/1D6</strong> · <strong>Combo 1-2:</strong> Plasmid + Ataque gastando Movimento e <strong>1 Dado de Penalidade</strong>
+                                        Instalar novo Plasmid: <strong>SAN 1/1D6</strong> · <strong>One-Two Punch:</strong> Plasmid + Ataque gastando Movimento e <strong>1 Dado de Penalidade</strong>
                                     </span>
                                     {isTonicEquipped('eve-saver') && (
                                         <span className={styles.splicingBadgeStable}>
@@ -1736,7 +1790,7 @@ export default function RaptureSheet({ initialData, characterId: initialCharacte
                                                 {!owned ? (
                                                     <button
                                                         type="button"
-                                                        className={styles.adamBtn}
+                                                        className={styles.confirmBtn}
                                                         style={{ width: '100%', padding: '7px 10px', fontSize: '11px' }}
                                                         onClick={() => handleBuyOrUpgradePlasmid(pDef, false)}
                                                     >
@@ -1808,14 +1862,22 @@ export default function RaptureSheet({ initialData, characterId: initialCharacte
                         <section className={styles.decoPanel}>
                             <div className={styles.sectionBanner}>
                                 <h2 className={styles.sectionTitle}>Tônicos Genéticos Passivos (Físicos, Engenharia &amp; Combate)</h2>
-                                <span style={{ fontSize: '12px', color: 'var(--rap-muted)' }}>
-                                    Passivos permanentes enquanto equipados nos slots do Gene Bank (não gastam EVE)
-                                </span>
+                                <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                                    {isTonicEquipped('scrounger') && (
+                                        <button type="button" className={styles.cyanBtn} style={{ padding: '6px 10px', fontSize: '11px' }} onClick={handleTriggerScrounger}>
+                                            🔍 Acionar Scrounger (-5 Sorte)
+                                        </button>
+                                    )}
+                                    <span style={{ fontSize: '12px', color: 'var(--rap-muted)' }}>
+                                        Passivos nos slots do Gene Bank (não gastam EVE)
+                                    </span>
+                                </div>
                             </div>
 
                             <div className={styles.tonicGrid}>
                                 {raptureTonics.map(tonic => {
                                     const owned = rap.ownedTonics.find(t => t.id === tonic.id);
+                                    const effectiveSanCost = Math.max(1, (tonic.sanCost ?? 2) - (hasAdamTolerance ? 1 : 0));
                                     return (
                                         <div
                                             key={tonic.id}
@@ -1825,7 +1887,7 @@ export default function RaptureSheet({ initialData, characterId: initialCharacte
                                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '5px' }}>
                                                     <strong style={{ color: owned?.equipped ? '#5eead4' : '#f4d98c', fontSize: '15px' }}>{tonic.name}</strong>
                                                     <span style={{ fontSize: '10px', padding: '2px 6px', border: '1px solid rgba(201,162,77,0.5)', color: 'var(--rap-brass-light)', textTransform: 'uppercase' }}>
-                                                        {tonic.category}
+                                                        {tonic.category} · -{effectiveSanCost} SAN Máx
                                                     </span>
                                                 </div>
                                                 <p style={{ fontSize: '12px', color: '#cde3e7', lineHeight: 1.38 }}>{tonic.effect}</p>
@@ -1869,30 +1931,30 @@ export default function RaptureSheet({ initialData, characterId: initialCharacte
                             </div>
                         </section>
 
-                        {/* MONITOR DE SPLICING & PSICOSE DE RAPTURE */}
+                        {/* DEGENERAÇÃO NA SANIDADE & PSICOSE DE RAPTURE */}
                         <section className={styles.decoPanel}>
                             <div className={styles.sectionBanner}>
-                                <h2 className={styles.sectionTitle}>Monitor de Splicing (Limite Seguro) &amp; Psicose (1D4)</h2>
-                                <button type="button" className={styles.adamBtn} onClick={handleRollPsychosis}>
+                                <h2 className={styles.sectionTitle}>Degeneração na Sanidade &amp; Psicose (1D4)</h2>
+                                <button type="button" className={styles.brassBtn} onClick={handleRollPsychosis}>
                                     <Dices size={15} /> Rolar Tabela de Psicose (1D4)
                                 </button>
                             </div>
 
                             <div className="grid grid-2">
-                                <div style={{ background: 'rgba(2, 11, 16, 0.85)', padding: '14px', border: '1px solid rgba(201,162,77,0.4)' }}>
+                                <div style={{ background: 'rgba(10, 19, 20, 0.85)', padding: '14px', border: '1px solid rgba(197,160,89,0.4)' }}>
                                     <div style={{ fontSize: '14px', marginBottom: '8px' }}>
-                                        <strong>Índice de Splicing Bruto:</strong> {rawSplicingIndex} ({rap.ownedPlasmids.length} Plasmids × 2 + {rap.ownedTonics.length} Tônicos × 1)
-                                        {hasAdamTolerance && <span style={{ color: '#5eead4' }}> → Efetivo: {effectiveSplicingIndex} (-2 Tolerância ao ADAM)</span>}
+                                        <strong>Custo na Sanidade Máxima:</strong> -{plasmidSanPenalty} ({rap.ownedPlasmids.length} Plasmids) e -{tonicSanPenalty} ({rap.ownedTonics.length} Tônicos) = <strong>-{totalSanPenalty} SAN Máx</strong>
+                                        {hasAdamTolerance && <span style={{ color: '#4a8c84' }}> (Tolerância ao ADAM ativa)</span>}
                                     </div>
                                     <ul style={{ fontSize: '12px', color: '#cde3e7', paddingLeft: '18px', lineHeight: 1.55 }}>
-                                        <li style={{ color: splicingState === 'stable' ? '#5eead4' : undefined }}>
-                                            <strong>Limite Seguro (IS ≤ {cravingThreshold} = CON ÷ 10):</strong> Estável. Apenas veias azuladas luminescentes ao canalizar EVE.
+                                        <li style={{ color: inWithdrawalRisk ? '#e8c4c7' : undefined }}>
+                                            <strong>Abstinência após 12h ({inWithdrawalRisk ? 'EM RISCO ATIVO!' : 'Sem risco no momento'}):</strong> Quem possui <strong>3+ modificações</strong> ou <strong>Sanidade abaixo da metade</strong> entra em abstinência se passar 12h sem injetar EVE ou ADAM: sofre <strong>1 Dado de Penalidade em todos os testes</strong>, perde <strong>1D4 SAN/dia</strong> e testa <strong>POD</strong> para não tentar tomar à força qualquer EVE Hypo que vir.
                                         </li>
-                                        <li style={{ color: splicingState === 'craving' ? '#fde68a' : undefined }}>
-                                            <strong>Fissura / Craving (IS &gt; {cravingThreshold}):</strong> Mais de 24h sem EVE/ADAM impõe 1 Dado de Penalidade em testes sociais e de concentração.
+                                        <li>
+                                            <strong>Loucura Temporária:</strong> Role <strong>1D4</strong> na Tabela de Psicose de Rapture (Obsessão por ADAM, Simetria de Steinman, Alucinação Auditiva ou Fúria Splicer).
                                         </li>
-                                        <li style={{ color: splicingState === 'degen' ? '#fda4af' : undefined }}>
-                                            <strong>Degeneração Ativa (IS ≥ {degenThreshold}):</strong> Mutações visíveis e Loucura Temporária na Tabela de Psicose (1D4). Se SAN chegar a 0 com IS ≥ 4, você vira um Splicer!
+                                        <li>
+                                            <strong>Espiral do Splicer:</strong> Se a Sanidade chegar a <strong>0</strong> com modificações no corpo, você se torna um Splicer controlado pelo Guardião.
                                         </li>
                                     </ul>
                                 </div>
@@ -2292,7 +2354,22 @@ export default function RaptureSheet({ initialData, characterId: initialCharacte
                         {/* CIRCUS OF VALUES — INVENTÁRIO & ECONOMIA DE RAPTURE */}
                         <section className={styles.decoPanel}>
                             <div className={styles.sectionBanner}>
-                                <h2 className={styles.sectionTitle}>Circus of Values · Suprimentos &amp; Dólares de Rapture</h2>
+                                <h2 className={styles.sectionTitle}>Circus of Values · Preços ($), Suprimentos &amp; Inventário</h2>
+                            </div>
+
+                            {/* Tabela de Preços ($) de Rapture */}
+                            <div style={{ marginBottom: '18px', background: '#0b1416', border: '1px solid rgba(197,160,89,0.4)', padding: '10px 14px' }}>
+                                <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--rap-brass)', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '8px' }}>
+                                    Tabela de Preços em Rapture (Circus of Values / El Ammo Bandito)
+                                </div>
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '6px 14px', fontSize: '12px' }}>
+                                    {rapturePriceTable.map(row => (
+                                        <div key={row.item} style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dotted rgba(197,160,89,0.22)', paddingBottom: '3px' }}>
+                                            <span style={{ color: '#dce5e3' }}>{row.item}</span>
+                                            <strong style={{ color: '#e6c579' }}>{row.price}</strong>
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
 
                             <div className="grid grid-3" style={{ marginBottom: '18px' }}>
@@ -2520,19 +2597,36 @@ export default function RaptureSheet({ initialData, characterId: initialCharacte
                             </div>
 
                             {showKeeperBestiary && (
-                                <div style={{ marginTop: '18px', paddingTop: '16px', borderTop: '1.5px solid #ff2a5f' }}>
-                                    <h3 style={{ fontFamily: '"Cinzel Decorative", serif', fontSize: '17px', color: '#fda4af', marginBottom: '12px' }}>
-                                        ⚠️ Arquivos Confidenciais do Guardião — Ameaças de Rapture
-                                    </h3>
+                                <div style={{ marginTop: '18px', paddingTop: '16px', borderTop: '1.5px solid #8a1c24' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
+                                        <h3 style={{ fontFamily: '"Cinzel Decorative", serif', fontSize: '17px', color: '#e8c4c7' }}>
+                                            ⚠️ Livro de Monstros do Guardião — {raptureBestiary.length} Ameaças de Rapture
+                                        </h3>
+                                        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                                            {['Todos', 'Splicers', 'Big Daddies & Little Sisters', 'Segurança & Facções'].map(cat => (
+                                                <button
+                                                    key={cat}
+                                                    type="button"
+                                                    onClick={() => setBestiaryFilter(cat)}
+                                                    className={bestiaryFilter === cat ? styles.brassBtn : styles.miniBtn}
+                                                    style={{ padding: '4px 9px', fontSize: '11px' }}
+                                                >
+                                                    {cat}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
                                     <div className={styles.tonicGrid}>
-                                        {raptureBestiary.map(b => (
-                                            <div key={b.name} className={styles.tonicCard} style={{ borderColor: 'rgba(255,42,95,0.45)' }}>
+                                        {raptureBestiary
+                                            .filter(b => bestiaryFilter === 'Todos' || b.category === bestiaryFilter)
+                                            .map(b => (
+                                            <div key={b.name} className={styles.tonicCard} style={{ borderColor: 'rgba(138,28,36,0.5)' }}>
                                                 <div>
-                                                    <div style={{ fontSize: '10px', color: '#fda4af', textTransform: 'uppercase', letterSpacing: '0.1em' }}>{b.category}</div>
-                                                    <strong style={{ color: '#f4d98c', fontSize: '15px' }}>{b.name}</strong>
-                                                    <div style={{ fontSize: '11px', color: '#7ef4ff', margin: '5px 0' }}>{b.stats}</div>
-                                                    <div style={{ fontSize: '12px', color: '#eef6f8', marginBottom: '5px' }}><strong>Ataques:</strong> {b.attacks}</div>
-                                                    <div style={{ fontSize: '11px', color: '#b7d3d9', fontStyle: 'italic' }}>{b.notes}</div>
+                                                    <div style={{ fontSize: '10px', color: '#e8c4c7', textTransform: 'uppercase', letterSpacing: '0.1em' }}>{b.category}</div>
+                                                    <strong style={{ color: '#e6c579', fontSize: '15px' }}>{b.name}</strong>
+                                                    <div style={{ fontSize: '11px', color: '#93aba8', margin: '5px 0' }}>{b.stats}</div>
+                                                    <div style={{ fontSize: '12px', color: '#eae0cc', marginBottom: '5px' }}><strong>Ataques:</strong> {b.attacks}</div>
+                                                    <div style={{ fontSize: '11px', color: '#cbbba0', fontStyle: 'italic' }}>{b.notes}</div>
                                                 </div>
                                             </div>
                                         ))}
