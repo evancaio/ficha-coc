@@ -2,14 +2,13 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 0;
+  gap: 8px;
   padding: 10px 16px;
-  background: #0b0e11;
-  border-bottom: 2px solid #c9a24d;
+  background: #0a0f10;
+  border-bottom: 1px solid rgba(197, 160, 89, 0.4);
   position: sticky;
   top: 0;
   z-index: 50;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
 }
 
 .switchBtnSoviet,
@@ -17,135 +16,105 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 18px;
+  padding: 8px 16px;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: all 0.22s ease;
-  border: 1.5px solid #3c352d;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  border: 1px solid rgba(197, 160, 89, 0.28);
+  border-radius: 2px;
 }
 
 .switchBtnSoviet {
   font-family: "PT Serif", Georgia, serif;
-  background: #1b1613;
-  color: #a99b82;
+  background: #181411;
+  color: #9e917b;
 }
 
 .switchBtnSovietActive {
-  background: #c4302b !important;
-  color: #f6ead0 !important;
-  border-color: #efe2c3 !important;
-  box-shadow: 0 0 14px rgba(196, 48, 43, 0.55);
+  background: #8a1c24 !important;
+  color: #f2e8d5 !important;
+  border-color: #d6c5a3 !important;
 }
 
 .switchBtnRapture {
   font-family: "Josefin Sans", sans-serif;
-  background: #041319;
-  color: #7da5ad;
-  border-color: #5b4822;
+  background: #0e1819;
+  color: #89a19e;
 }
 
 .switchBtnRaptureActive {
-  background: linear-gradient(135deg, #062833 0%, #093d4c 100%) !important;
-  color: #f4d98c !important;
-  border-color: #e0b85c !important;
-  box-shadow: 0 0 18px rgba(0, 229, 255, 0.35), inset 0 0 10px rgba(224, 184, 92, 0.25);
+  background: #142628 !important;
+  color: #e6c579 !important;
+  border-color: #c5a059 !important;
 }
 
 /* ==================== RAPTURE PORTAL HOME ==================== */
 .raptureMain {
   min-height: calc(100vh - 52px);
   background:
-    radial-gradient(ellipse at 50% -10%, rgba(0, 229, 255, 0.16) 0%, transparent 55%),
-    radial-gradient(circle at 15% 40%, rgba(20, 184, 166, 0.09) 0%, transparent 45%),
-    radial-gradient(circle at 85% 70%, rgba(225, 29, 72, 0.08) 0%, transparent 45%),
-    linear-gradient(180deg, #031016 0%, #061d26 42%, #030d12 100%);
-  color: #e9dfc4;
+    radial-gradient(ellipse at 50% 0%, rgba(7, 111, 100, 0.18) 0%, transparent 55%),
+    linear-gradient(180deg, #0a1112 0%, #0f1a1c 50%, #091011 100%);
+  color: #eae0cc;
   font-family: "Josefin Sans", sans-serif;
   padding-bottom: 4rem;
   position: relative;
-  overflow: hidden;
-}
-
-/* Art Deco Geometric Grid Overlay */
-.raptureMain::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(201, 162, 77, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(201, 162, 77, 0.045) 1px, transparent 1px);
-  background-size: 48px 48px;
-  pointer-events: none;
 }
 
 .raptureHero {
   position: relative;
-  padding: 44px 20px 42px;
+  padding: 44px 20px 38px;
   text-align: center;
-  border-bottom: 3px double #c9a24d;
-  background:
-    radial-gradient(circle at 50% 100%, rgba(201, 162, 77, 0.16) 0%, rgba(4, 18, 24, 0.88) 65%),
-    repeating-conic-gradient(from 0deg at 50% 120%, rgba(201, 162, 77, 0.14) 0 4deg, transparent 4deg 10deg);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+  border-bottom: 1px solid rgba(197, 160, 89, 0.35);
+  background: linear-gradient(180deg, rgba(15, 26, 28, 0.95) 0%, rgba(10, 17, 18, 0.98) 100%);
 }
 
 .decoFrame {
-  max-width: 860px;
+  max-width: 820px;
   margin: 0 auto;
-  padding: 26px 24px 24px;
-  border: 2px solid #c9a24d;
-  background: rgba(3, 15, 21, 0.82);
+  padding: 28px 28px 24px;
+  border: 1px solid #c5a059;
+  background: rgba(12, 21, 23, 0.92);
   box-shadow:
-    inset 0 0 0 5px rgba(3, 15, 21, 0.9),
-    inset 0 0 0 6.5px rgba(201, 162, 77, 0.65),
-    0 18px 45px rgba(0, 0, 0, 0.7);
+    inset 0 0 0 4px rgba(12, 21, 23, 0.95),
+    inset 0 0 0 5px rgba(197, 160, 89, 0.3),
+    0 12px 32px rgba(0, 0, 0, 0.55);
   position: relative;
-  clip-path: polygon(
-    16px 0, calc(100% - 16px) 0,
-    100% 16px, 100% calc(100% - 16px),
-    calc(100% - 16px) 100%, 16px 100%,
-    0 calc(100% - 16px), 0 16px
-  );
 }
 
 .depthTag {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 16px;
-  border: 1px solid #00e5ff;
-  background: rgba(0, 229, 255, 0.08);
-  color: #67f0ff;
+  padding: 4px 14px;
+  border: 1px solid rgba(197, 160, 89, 0.5);
+  background: rgba(7, 111, 100, 0.18);
+  color: #c5a059;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.28em;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
-  text-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
 }
 
 .raptureTitle {
   margin: 14px 0 6px;
   font-family: "Cinzel Decorative", Georgia, serif;
   font-weight: 900;
-  font-size: clamp(34px, 7vw, 64px);
+  font-size: clamp(34px, 6.5vw, 60px);
   line-height: 1.05;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  background: linear-gradient(180deg, #fff3c4 0%, #e4b95b 48%, #9d7224 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.85));
+  color: #e6c579;
 }
 
 .raptureQuote {
-  font-family: "Josefin Sans", sans-serif;
-  font-size: clamp(12px, 2.2vw, 15px);
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  color: #c9a24d;
+  font-family: "PT Serif", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(14px, 2.2vw, 17px);
+  letter-spacing: 0.06em;
+  color: #cbbba0;
   margin-top: 6px;
 }
 
@@ -155,34 +124,34 @@
   justify-content: center;
   gap: 12px;
   margin: 14px auto 10px;
-  max-width: 440px;
+  max-width: 380px;
 }
 
 .raptureDivider span {
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, transparent, #c9a24d, transparent);
+  background: linear-gradient(90deg, transparent, rgba(197, 160, 89, 0.65), transparent);
 }
 
 .raptureDiamond {
-  width: 9px;
-  height: 9px;
-  background: #00e5ff;
+  width: 7px;
+  height: 7px;
+  background: #c5a059;
   transform: rotate(45deg);
-  box-shadow: 0 0 10px #00e5ff;
 }
 
 .raptureSub {
-  font-size: 13px;
-  color: #9dc2c9;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  color: #8ca3a0;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .raptureActions {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 28px 16px 24px;
+  padding: 26px 16px 24px;
   position: relative;
   z-index: 2;
 }
@@ -190,38 +159,27 @@
 .bathysphereBtn {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 15px 30px;
-  background: linear-gradient(135deg, #103b48 0%, #06212a 100%);
-  color: #fce5a2 !important;
+  gap: 10px;
+  padding: 13px 24px;
+  background: #58111a;
+  color: #eae0cc !important;
   font-family: "Josefin Sans", sans-serif;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  border: 2px solid #dfba63;
-  box-shadow:
-    0 0 22px rgba(0, 229, 255, 0.25),
-    inset 0 0 14px rgba(223, 186, 99, 0.2),
-    0 8px 20px rgba(0, 0, 0, 0.6);
-  clip-path: polygon(
-    10px 0, calc(100% - 10px) 0,
-    100% 10px, 100% calc(100% - 10px),
-    calc(100% - 10px) 100%, 10px 100%,
-    0 calc(100% - 10px), 0 10px
-  );
-  transition: all 0.2s ease;
+  border: 1px solid #c5a059;
+  border-radius: 2px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
   text-decoration: none !important;
 }
 
 .bathysphereBtn:hover {
-  transform: translateY(-2px);
-  border-color: #00e5ff;
+  transform: translateY(-1px);
+  background: #731823;
+  border-color: #e6c579;
   color: #ffffff !important;
-  box-shadow:
-    0 0 30px rgba(0, 229, 255, 0.55),
-    inset 0 0 18px rgba(0, 229, 255, 0.25),
-    0 12px 24px rgba(0, 0, 0, 0.75);
 }
 
 .raptureContainer {
@@ -234,25 +192,24 @@
 
 /* Rapture Gallery Cards */
 .raptureEmpty {
-  max-width: 660px;
+  max-width: 640px;
   margin: 12px auto;
-  padding: 44px 28px;
+  padding: 40px 28px;
   text-align: center;
-  background: rgba(4, 19, 26, 0.86);
-  border: 1.5px solid #c9a24d;
-  box-shadow: inset 0 0 0 4px rgba(4, 19, 26, 0.95), inset 0 0 0 5px rgba(201, 162, 77, 0.45);
+  background: #121f21;
+  border: 1px solid rgba(197, 160, 89, 0.45);
 }
 
 .raptureEmptyTitle {
   font-family: "Cinzel Decorative", serif;
-  font-size: 22px;
-  color: #f0cf7b;
-  letter-spacing: 0.08em;
+  font-size: 21px;
+  color: #e6c579;
+  letter-spacing: 0.06em;
   margin-bottom: 10px;
 }
 
 .raptureEmptySub {
-  color: #93b7be;
+  color: #9ab0ae;
   font-size: 14px;
   line-height: 1.5;
 }
@@ -260,39 +217,26 @@
 .raptureGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 22px;
+  gap: 20px;
 }
 
 .raptureCard {
-  background: linear-gradient(165deg, rgba(7, 30, 39, 0.94) 0%, rgba(3, 14, 19, 0.97) 100%);
-  border: 1.5px solid #c9a24d;
-  box-shadow:
-    inset 0 0 0 3px rgba(3, 14, 19, 0.95),
-    inset 0 0 0 4px rgba(201, 162, 77, 0.35),
-    0 10px 26px rgba(0, 0, 0, 0.6);
+  background: #121f21;
+  border: 1px solid rgba(197, 160, 89, 0.45);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
   padding: 18px;
-  min-height: 230px;
+  min-height: 220px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: all 0.2s ease;
+  transition: transform 0.18s ease, border-color 0.18s ease;
   position: relative;
-  clip-path: polygon(
-    10px 0, calc(100% - 10px) 0,
-    100% 10px, 100% calc(100% - 10px),
-    calc(100% - 10px) 100%, 10px 100%,
-    0 calc(100% - 10px), 0 10px
-  );
+  border-radius: 2px;
 }
 
 .raptureCard:hover {
-  transform: translateY(-4px);
-  border-color: #00e5ff;
-  box-shadow:
-    0 0 22px rgba(0, 229, 255, 0.28),
-    inset 0 0 0 3px rgba(3, 14, 19, 0.95),
-    inset 0 0 0 4px rgba(0, 229, 255, 0.4),
-    0 14px 30px rgba(0, 0, 0, 0.75);
+  transform: translateY(-2px);
+  border-color: #e6c579;
 }
 
 .raptureCardHeader {
@@ -300,23 +244,23 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  border-bottom: 1px solid rgba(201, 162, 77, 0.45);
+  border-bottom: 1px solid rgba(197, 160, 89, 0.3);
   padding-bottom: 8px;
   margin-bottom: 12px;
 }
 
 .raptureCardName {
   font-family: "Cinzel Decorative", serif;
-  font-size: 18px;
-  color: #f6dc93;
-  letter-spacing: 0.05em;
+  font-size: 17px;
+  color: #e6c579;
+  letter-spacing: 0.04em;
   margin: 0;
 }
 
 .raptureDeleteBtn {
-  background: rgba(225, 29, 72, 0.2);
-  color: #fda4af;
-  border: 1px solid #e11d48;
+  background: rgba(138, 28, 36, 0.25);
+  color: #e8b4b8;
+  border: 1px solid #8a1c24;
   padding: 2px 9px;
   font-size: 15px;
   cursor: pointer;
@@ -324,16 +268,16 @@
 
 .raptureCardRow {
   font-size: 13px;
-  color: #cde3e7;
+  color: #dce5e3;
   padding: 4px 0;
-  border-bottom: 1px dotted rgba(201, 162, 77, 0.25);
+  border-bottom: 1px dotted rgba(197, 160, 89, 0.22);
   display: flex;
   justify-content: space-between;
   gap: 8px;
 }
 
 .raptureCardLabel {
-  color: #c9a24d;
+  color: #c5a059;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-size: 11px;
@@ -343,14 +287,14 @@
 .raptureCardFooter {
   margin-top: 14px;
   padding-top: 8px;
-  border-top: 1px solid rgba(201, 162, 77, 0.35);
+  border-top: 1px solid rgba(197, 160, 89, 0.25);
   display: flex;
   justify-content: space-between;
   align-items: center;
   font-size: 11px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #79a4ad;
+  color: #8ca3a0;
 }
 
 .adamPill {
@@ -358,9 +302,9 @@
   align-items: center;
   gap: 4px;
   padding: 2px 8px;
-  background: rgba(225, 29, 72, 0.16);
-  border: 1px solid #fb7185;
-  color: #fecdd3;
+  background: rgba(88, 17, 26, 0.55);
+  border: 1px solid #8a1c24;
+  color: #e8d5d7;
   font-size: 10px;
   font-weight: 700;
 }
