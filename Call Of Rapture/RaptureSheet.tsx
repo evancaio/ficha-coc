@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import {
     Anchor, Zap, Flame, Snowflake, Sparkles, Shield, Heart, Brain, Dna,
@@ -875,9 +875,29 @@ export default function RaptureSheet({ initialData, characterId: initialCharacte
         reader.readAsDataURL(file);
     };
 
-    const totalOccUsed = character.skills.reduce((sum, s) => sum + s.occupationPoints, 0);
-    const totalArchUsed = character.skills.reduce((sum, s) => sum + (s.archetypePoints || 0), 0);
-    const totalPersUsed = character.skills.reduce((sum, s) => s.name === 'Nível de Crédito' ? sum : sum + s.personalPoints, 0);
+    const { totalOccUsed, totalArchUsed, totalPersUsed } = useMemo(() => {
+        let occ = 0;
+        let arch = 0;
+        let pers = 0;
+        for (const s of character.skills) {
+            occ += s.occupationPoints;
+            arch += s.archetypePoints || 0;
+            if (s.name !== 'Nível de Crédito') pers += s.personalPoints;
+        }
+        return { totalOccUsed: occ, totalArchUsed: arch, totalPersUsed: pers };
+    }, [character.skills]);
+
+    const filteredNonOccSkills = useMemo(() => {
+        const lowerSearch = skillSearch.toLowerCase();
+        return character.skills
+            .filter(sk => !character.selectedOccupationSkills.includes(sk.name))
+            .filter(sk => sk.name.toLowerCase().includes(lowerSearch))
+            .sort((a, b) => {
+                const archDiff = Number(isArchetypeSkill(b.name)) - Number(isArchetypeSkill(a.name));
+                if (archDiff !== 0) return archDiff;
+                return a.name.localeCompare(b.name, 'pt-BR');
+            });
+    }, [character.skills, character.selectedOccupationSkills, skillSearch, character.archetype]);
 
     const occSelectedCount = character.selectedOccupationSkills.filter(s => s !== 'Nível de Crédito').length;
     const missingOccChoices = Math.max(0, 8 - occSelectedCount);
@@ -897,6 +917,14 @@ export default function RaptureSheet({ initialData, characterId: initialCharacte
                                 ✓ Sincronizado às {lastCachedAt}
                             </span>
                         )}
+                        <a
+                            href="/rapture-pulp-jogadores.html"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={styles.ghostBtn}
+                        >
+                            <BookOpen size={14} /> Guia do Jogador
+                        </a>
                         <button type="button" className={styles.ghostBtn} onClick={() => setShowBookSheetModal(true)}>
                             <BookOpen size={14} /> Ficha Clássica
                         </button>
@@ -2054,15 +2082,7 @@ export default function RaptureSheet({ initialData, characterId: initialCharacte
                             </div>
 
                             <div className={styles.skillsTwoCol}>
-                                {character.skills
-                                    .filter(sk => !character.selectedOccupationSkills.includes(sk.name))
-                                    .filter(sk => sk.name.toLowerCase().includes(skillSearch.toLowerCase()))
-                                    .sort((a, b) => {
-                                        const archDiff = Number(isArchetypeSkill(b.name)) - Number(isArchetypeSkill(a.name));
-                                        if (archDiff !== 0) return archDiff;
-                                        return a.name.localeCompare(b.name, 'pt-BR');
-                                    })
-                                    .map(sk => {
+                                {filteredNonOccSkills.map(sk => {
                                         const total = getSkillTotal(sk.name);
                                         const isArch = isArchetypeSkill(sk.name);
                                         const tonicBonus = getTonicBonusForSkill(sk.name);

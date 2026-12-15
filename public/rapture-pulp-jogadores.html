@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rapture: Guia do Jogador — Pulp Cthulhu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anton&family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=Oswald:wght@500;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f2e8d5;
+      --paper-dark: #e4d5b7;
+      --ink: #1b1713;
+      --pulp-red: #8c1d18;
+      --pulp-gold: #b8860b;
+      --box-bg: #e7dac0;
+      --box-border: #3b3024;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #2b2622;
+      color: var(--ink);
+      font-family: 'Crimson Text', Georgia, serif;
+      font-size: 16.5px;
+      line-height: 1.48;
+      padding: 2rem 1rem;
+    }
+
+    .page {
+      max-width: 960px;
+      margin: 0 auto 2.5rem auto;
+      background: var(--paper);
+      background-image: radial-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 0);
+      background-size: 16px 16px;
+      padding: 2.5rem 3rem;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
+      border: 1px solid #c9b99b;
+      position: relative;
+    }
+
+    /* Running Header / Footer */
+    .running-header {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #5c4f3d;
+      border-bottom: 1.5px solid var(--ink);
+      padding-bottom: 0.35rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Cover Title */
+    .pulp-title-block {
+      text-align: center;
+      border-top: 4px solid var(--ink);
+      border-bottom: 4px solid var(--ink);
+      padding: 1.25rem 0;
+      margin-bottom: 1.75rem;
+    }
+
+    .pulp-title-block .kicker {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.95rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--pulp-red);
+      font-weight: 700;
+    }
+
+    .pulp-title-block h1 {
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: 3.1rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--ink);
+      line-height: 1.05;
+      margin: 0.25rem 0;
+    }
+
+    .pulp-title-block .sub {
+      font-style: italic;
+      font-size: 1.1rem;
+      color: #4a3f32;
+    }
+
+    /* Two-column Pulp Cthulhu layout */
+    .two-col {
+      column-count: 2;
+      column-gap: 2rem;
+      column-rule: 1px solid rgba(27, 23, 19, 0.2);
+      text-align: justify;
+    }
+
+    h2 {
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: 1.55rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--pulp-red);
+      border-bottom: 2px solid var(--pulp-red);
+      margin: 1.2rem 0 0.65rem 0;
+      padding-bottom: 0.15rem;
+      break-after: avoid;
+      column-span: all;
+    }
+
+    h3 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.08rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--ink);
+      margin: 0.9rem 0 0.35rem 0;
+      break-after: avoid;
+    }
+
+    p {
+      margin-bottom: 0.65rem;
+    }
+
+    .dropcap::first-letter {
+      float: left;
+      font-family: 'Anton', serif;
+      font-size: 3.1rem;
+      line-height: 0.85;
+      padding-right: 0.4rem;
+      padding-top: 0.15rem;
+      color: var(--pulp-red);
+    }
+
+    ul,
+    ol {
+      margin-left: 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+
+    li {
+      margin-bottom: 0.3rem;
+    }
+
+    /* Pulp Callout Box */
+    .pulp-box {
+      background: var(--box-bg);
+      border: 2px solid var(--box-border);
+      box-shadow: 4px 4px 0 var(--box-border);
+      padding: 0.85rem 1rem;
+      margin: 1rem 0;
+      break-inside: avoid;
+    }
+
+    .pulp-box-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #fff;
+      background: var(--pulp-red);
+      padding: 0.2rem 0.55rem;
+      display: inline-block;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.9rem 0;
+      font-size: 0.88rem;
+      break-inside: avoid;
+      column-span: all;
+    }
+
+    th,
+    td {
+      border: 1px solid #7d6d56;
+      padding: 0.38rem 0.55rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--ink);
+      color: var(--paper);
+      font-family: 'Oswald', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 0.82rem;
+    }
+
+    tr:nth-child(even) {
+      background: rgba(0, 0, 0, 0.04);
+    }
+
+    code {
+      font-family: 'Courier New', monospace;
+      font-weight: 700;
+      font-size: 0.88em;
+      background: rgba(0, 0, 0, 0.07);
+      padding: 0.05rem 0.25rem;
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        padding: 1.5rem 1.25rem;
+      }
+
+      .two-col {
+        column-count: 1;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+
+      .page {
+        box-shadow: none;
+        border: none;
+        margin: 0;
+        page-break-after: always;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- PÁGINA 1: CENÁRIO & PERSONAGENS -->
+  <div class="page">
+    <div class="running-header">
+      <span>Rapture: Guia do Jogador</span>
+      <span>Pulp Cthulhu — 7ª Edição</span>
+    </div>
+
+    <div class="pulp-title-block">
+      <div class="kicker">Suplemento de Cenário &amp; Regras</div>
+      <h1>Rapture: A Queda</h1>
+      <div class="sub">“Sem Deuses ou Reis. Apenas o Homem.” — Dezembro de 1958</div>
+    </div>
+
+    <div class="two-col">
+      <h2>Capítulo 1: Bem-Vindo a Rapture</h2>
+      <p class="dropcap">Construída no fundo do Atlântico Norte por Andrew Ryan, Rapture prometia ser o refúgio
+        definitivo para cientistas, artistas e industriais livres de impostos e moralismos. Agora, no final de 1958, a
+        utopia está rachando.</p>
+      <p>A morte recente de Frank Fontaine deixou um vácuo de poder. Um líder populista chamado <strong>Atlas</strong>
+        organiza os trabalhadores desesperados enquanto a <em>Ryan Security</em> impõe toques de recolher e câmeras de
+        vigilância por toda parte. O vício em <strong>ADAM</strong> começa a transformar cidadãos comuns nos primeiros
+        <em>Splicers</em>.
+      </p>
+
+      <div class="pulp-box">
+        <div class="pulp-box-title">O Ponto de Partida</div>
+        <p style="margin-bottom:0;">A cidade ainda tem luz, comércio e festas de fim de ano — mas a paranoia cresce a
+          cada dia. Rumores falam de um grande golpe planejado para o Réveillon no <em>Restaurante Kashmir</em>.</p>
+      </div>
+
+      <h2>Capítulo 2: Heróis de Rapture</h2>
+      <p>Este suplemento utiliza o nível <strong>Pulp Clássico</strong> de <em>Pulp Cthulhu</em>:</p>
+      <ul>
+        <li><strong>Pontos de Vida (PV):</strong> <code>(CON + TAM) ÷ 5</code> (dobro do CoC padrão).</li>
+        <li><strong>Talentos Pulp:</strong> Cada jogador escolhe <strong>2 Talentos Pulp</strong> na criação.</li>
+        <li><strong>Sorte:</strong> <code>3D6 × 5</code> (pode ser gasta para evitar morte certa ou melhorar rolagens).
+        </li>
+      </ul>
+
+      <h3>Arquétipos (+100 pts nas perícias)</h3>
+      <ul>
+        <li><strong>Detetive de Rapture:</strong> Direito, Esquiva, Armas de Fogo (Curta), Intimidação, Psicologia,
+          Encontrar, Furtividade.</li>
+        <li><strong>Engenheiro de Hephaestus:</strong> Eletrônica, Operar Máquinas, Consertos Elétricos/Mecânicos,
+          Ciência, Demolições.</li>
+        <li><strong>Cientista de Fontaine Futuristics:</strong> Ciência (Biologia/Genética/Química), Medicina, Primeiros
+          Socorros, Farmácia.</li>
+        <li><strong>Contrabandista de Neptune's Bounty:</strong> Pilotar (Batisfera), Natação, Armas de Fogo,
+          Furtividade, Barganha, Lábia.</li>
+        <li><strong>Segurança da Ryan Security:</strong> Briga, Armas de Fogo (Curta/Longa), Esquiva, Intimidação,
+          Primeiros Socorros.</li>
+        <li><strong>Artista de Fort Frolic:</strong> Arte/Ofício, Charme, Lábia, Psicologia, Esquiva, Furtividade.</li>
+      </ul>
+
+      <h3>Novos Talentos Pulp</h3>
+      <ul>
+        <li><strong>Tolerância ao ADAM:</strong> Reduz seu Índice de Splicing em 2 pontos e concede
+          <code>+1 Dado de Bônus</code> contra memórias genéticas.
+        </li>
+        <li><strong>Reserva de EVE Ampliada:</strong> Sua reserva máxima de EVE aumenta em <code>+4 pontos</code>.</li>
+        <li><strong>Mestre da Chave Inglesa:</strong> <code>+1 Dado de Bônus</code> e <code>+1D4</code> de dano com
+          armas contundentes/improvisadas.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- PÁGINA 2: ADAM, PLASMIDS, SANIDADE & ARMAS -->
+  <div class="page">
+    <div class="running-header">
+      <span>ADAM, Plasmids &amp; Sobrevivência</span>
+      <span>Pulp Cthulhu — 7ª Edição</span>
+    </div>
+
+    <div class="two-col">
+      <h2>Capítulo 3: ADAM, EVE e Plasmids</h2>
+      <p class="dropcap">Descoberto em uma lesma marinha, o ADAM reescreve o código genético humano. Plasmids concedem
+        poderes ativos, enquanto Tônicos oferecem melhorias passivas — mas tudo tem um preço.</p>
+
+      <div class="pulp-box">
+        <div class="pulp-box-title">Regra de EVE</div>
+        <p style="margin-bottom:0;"><strong>Reserva Máxima:</strong> <code>POD ÷ 5</code>. <strong>EVE não regenera
+            naturalmente com descanso</strong> — você depende de <em>EVE Hypos</em> (<code>1D6 + 2</code> EVE como ação
+          rápida). Sem EVE, é possível <strong>Forçar o Uso</strong> pagando <code>2 PV</code> por <code>1 EVE</code>
+          faltante (+1 dano de Sanidade).</p>
+      </div>
+
+      <ul>
+        <li><strong>Slots Iniciais:</strong> 2 Plasmids, 2 Tônicos Físicos, 2 de Engenharia, 2 de Combate.</li>
+        <li><strong>Instalação:</strong> Injetar um novo Plasmid pela primeira vez exige teste de <strong>Sanidade
+            (<code>1 / 1D6</code>)</strong>.</li>
+        <li><strong>Ativação:</strong> Consome 1 Ação e usa a perícia <strong><code>Splicing</code> (base
+            <code>POD ÷ 5</code>)</strong>. Plasmids são puramente somáticos (funcionam em silêncio ou embaixo d'água).
+        </li>
+        <li><strong>Falha Crítica (<em>Backfire</em>):</strong> Um desastre no teste de <code>Splicing</code> faz o
+          efeito voltar contra o usuário.</li>
+      </ul>
+
+      <h3>Catálogo de Plasmids</h3>
+      <p>Cada Plasmid abaixo segue o formato de <em>Call of Cthulhu</em>. <strong>Regra de Resistência (Teste
+          Resistido):</strong> o grau de sucesso que você tirar em <code>Splicing</code> (Normal, Difícil/Bom ou
+        Extremo) define o grau mínimo que o alvo precisa tirar para esquivar ou resistir ao efeito.</p>
+
+      <div class="pulp-box">
+        <div class="pulp-box-title">Electro Bolt (Choque Elétrico)</div>
+        <p><strong>Custo:</strong> 2 / 3 / 4 EVE &nbsp;|&nbsp; <strong>Alcance:</strong> 15m (Nív. 1) ou 25m (Nív.
+          2–3)<br>
+          <strong>Resistência:</strong> Alvo pode <strong>Esquivar</strong> do disparo. Se acertar, faz teste de
+          <strong>CON</strong> (Difícil no Nív. 2–3) para não ficar atordoado.
+        </p>
+        <ul style="margin-bottom:0;">
+          <li><strong>Nível 1:</strong> <code>1D6</code> de dano + atordoado por <strong>1 rodada</strong> (não age).
+          </li>
+          <li><strong>Nível 2:</strong> <code>2D6</code> de dano + atordoado por <strong>1 rodada</strong> (CON Difícil
+            — metade da CON).</li>
+          <li><strong>Nível 3:</strong> <code>2D6</code> de dano + arco salta para 1 alvo extra a até 3m, causando
+            <code>1D6</code> de dano e atordoamento (CON).
+          </li>
+          <li><strong>Sinergia:</strong> Alvos na água sofrem <strong>dano dobrado</strong> e atordoam sem teste.
+            Máquinas/Câmeras/Bots ficam desativados por <code>1D3</code> rodadas (Nív. 1) ou <code>1D4+1</code> (Nív.
+            2–3).</li>
+        </ul>
+      </div>
+
+      <div class="pulp-box">
+        <div class="pulp-box-title">Incinerate! (Incinerar)</div>
+        <p><strong>Custo:</strong> 2 / 3 / 5 EVE &nbsp;|&nbsp; <strong>Alcance:</strong> 15m<br>
+          <strong>Resistência:</strong> Alvo pode <strong>Esquivar</strong> do jato (no Nív. 3, área de 2m não permite
+          Esquiva parada).
+        </p>
+        <ul style="margin-bottom:0;">
+          <li><strong>Nível 1:</strong> <code>1D6</code> de dano imediato + pega fogo por <strong>até 3 rodadas</strong>
+            (<code>1D3</code>/rodada; gasta 1 ação para apagar).</li>
+          <li><strong>Nível 2:</strong> <code>2D6</code> de dano imediato + fogo contínuo por <strong>até 3
+              rodadas</strong> (<code>1D4</code>/rodada).</li>
+          <li><strong>Nível 3:</strong> <code>2D6+2</code> de dano em área (2m) + fogo contínuo por <strong>até 3
+              rodadas</strong> (<code>1D6</code>/rodada).</li>
+          <li><strong>Sinergia:</strong> Derrete gelo e explode barris de óleo/álcool (<code>3D6</code> em área de 3m).
+          </li>
+        </ul>
+      </div>
+
+      <div class="pulp-box">
+        <div class="pulp-box-title">Winter Blast (Rajada Invernal)</div>
+        <p><strong>Custo:</strong> 2 / 3 / 4 EVE &nbsp;|&nbsp; <strong>Alcance:</strong> 15m<br>
+          <strong>Resistência:</strong> Alvo pode <strong>Esquivar</strong>. Se congelado (Nív. 2–3), pode gastar 1 ação
+          e testar <strong>FOR</strong> para quebrar o gelo.
+        </p>
+        <ul style="margin-bottom:0;">
+          <li><strong>Nível 1:</strong> <code>1D4</code> de dano + metade do MOV e <code>1 Dado de Penalidade</code> por
+            <strong>2 rodadas</strong>.
+          </li>
+          <li><strong>Nível 2:</strong> <code>1D6</code> de dano + alvo fica <strong>Congelado (Imóvel)</strong> por
+            <strong>1 rodada</strong>.
+          </li>
+          <li><strong>Nível 3:</strong> <code>2D6</code> de dano + congelado por <strong>2 rodadas</strong>. Alvos
+            congelados sofrem <code>+1D6</code> de dano contundente (ex.: Chave Inglesa).</li>
+        </ul>
+      </div>
+
+      <div class="pulp-box">
+        <div class="pulp-box-title">Telekinesis (Telecinese)</div>
+        <p><strong>Custo:</strong> 2 EVE (+1 EVE/rodada para segurar objeto pesado) &nbsp;|&nbsp;
+          <strong>Alcance:</strong> 20m<br>
+          <strong>Resistência:</strong> Alvo pode <strong>Esquivar</strong> do objeto arremessado. No Nív. 3, empurrar
+          inimigo exige teste resistido de <strong>POD vs FOR</strong>.
+        </p>
+        <ul style="margin-bottom:0;">
+          <li><strong>Nível 1:</strong> Move/arremessa até <strong>30 kg</strong> (<code>1D6</code> a <code>1D8</code>
+            de dano). Captura granadas no ar.</li>
+          <li><strong>Nível 2:</strong> Move/arremessa até <strong>80 kg</strong> (<code>2D6</code> de dano).</li>
+          <li><strong>Nível 3:</strong> Move/arremessa até <strong>150 kg</strong> e permite empurrar/puxar inimigos.
+          </li>
+        </ul>
+      </div>
+
+      <div class="pulp-box">
+        <div class="pulp-box-title">Insect Swarm (Enxame de Insetos)</div>
+        <p><strong>Custo:</strong> 3 / 4 / 5 EVE &nbsp;|&nbsp; <strong>Alcance:</strong> 20m<br>
+          <strong>Resistência:</strong> Não permite Esquiva (área). Alvo pode gastar 1 ação para correr para fora ou
+          testar <strong>CON</strong> para ignorar a distração por 1 rodada.
+        </p>
+        <ul style="margin-bottom:0;">
+          <li><strong>Nível 1:</strong> <code>1D4</code>/rodada por <strong>2 rodadas</strong> +
+            <code>1 Dado de Penalidade</code> em todas as ações.
+          </li>
+          <li><strong>Nível 2:</strong> <code>1D6</code>/rodada por <strong>3 rodadas</strong> (divide entre até 2 alvos
+            próximos).</li>
+          <li><strong>Nível 3:</strong> <code>1D6+1</code>/rodada por <strong>3 rodadas</strong>; se o alvo morrer,
+            migra para o próximo inimigo.</li>
+        </ul>
+      </div>
+
+      <div class="pulp-box">
+        <div class="pulp-box-title">Target Dummy (Isca) &amp; Enrage! (Fúria)</div>
+        <p><strong>Target Dummy (2 EVE | 15m):</strong> Projeta ilusão sonora/visual por <strong>3 rodadas</strong>
+          (Nív. 1) ou <strong>5 rodadas</strong> (Nív. 2). Inimigos priorizam a isca; percebem o truque com teste de
+          <strong>INT Difícil</strong> (metade da INT).
+        </p>
+        <p style="margin-bottom:0;"><strong>Enrage! (2 EVE | 20m):</strong> Alvo faz teste resistido de
+          <strong>POD</strong> (Difícil no Nív. 2). Se falhar, entra em fúria por <strong>3 rodadas</strong>, atacando o
+          ser vivo mais próximo.
+        </p>
+      </div>
+
+      <h3>Como Conseguir e Evoluir com ADAM</h3>
+      <p>O <strong>ADAM</strong> é a moeda genética de Rapture. Você o obtém no mercado negro de Atlas/Fontaine,
+        extraindo de Splicers mortos (<code>1D4</code> ADAM, exige <em>Medicina</em> e custa <code>1/1D3</code> de
+        Sanidade) ou lidando com <em>Little Sisters</em>: <strong>Colher (<em>Harvest</em>)</strong> dá
+        <code>160 ADAM</code> imediatos, mas custa <code>1D10</code> de Sanidade e reduz sua Sanidade Máxima em 5;
+        <strong>Salvar (<em>Rescue</em>)</strong> dá <code>80 ADAM</code> sem perda de Sanidade.
+      </p>
+      <p>Para comprar Plasmids, Tônicos ou evoluir para os <strong>Níveis 2 e 3</strong>, vá até uma máquina
+        <em>Gatherer's Garden</em> (ou contrabandista) e pague o custo em ADAM. Para trocar o que está equipado nos seus
+        slots, use um <em>Gene Bank</em> (leva 10 minutos).
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Melhoria / Compra</th>
+            <th>Custo em ADAM</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Plasmid Nível 1</strong></td>
+            <td>60 – 80 ADAM</td>
+          </tr>
+          <tr>
+            <td><strong>Upgrade para Nível 2</strong> (exige Nív. 1)</td>
+            <td>100 – 120 ADAM</td>
+          </tr>
+          <tr>
+            <td><strong>Upgrade para Nível 3</strong> (exige Nív. 2)</td>
+            <td>150 – 180 ADAM</td>
+          </tr>
+          <tr>
+            <td><strong>Tônico Genético</strong> (Físico / Engenharia / Combate)</td>
+            <td>40 – 70 ADAM</td>
+          </tr>
+          <tr>
+            <td><strong>Novo Slot</strong> (Plasmid ou Tônico)</td>
+            <td>100 ADAM</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Catálogo de Tônicos Genéticos</h3>
+      <p>Tônicos são passivos, não consomem EVE e ficam ativos enquanto equipados nos seus slots:</p>
+      <ul>
+        <li><strong>Físicos:</strong> <em>EVE Saver</em> (-1 EVE no custo dos Plasmids, mín. 1); <em>SportsBoost</em>
+          (+1 MOV e +10% Esquiva); <em>Medical Expert</em> (Kits Médicos curam +1D4 PV); <em>Natural Camouflage</em> (+2
+          Dados de Bônus em Furtividade se ficar imóvel).</li>
+        <li><strong>Engenharia:</strong> <em>Hacking Expert</em> (+20% em Eletrônica/Operar Máquinas para hackear);
+          <em>Security Expert</em> (Câmeras demoram +1 rodada para disparar alarme); <em>Shorten Alarms</em> (corta
+          tempo de alerta pela metade).
+        </li>
+        <li><strong>Combate:</strong> <em>Wrench Jockey</em> (+1D4 de dano com armas contundentes); <em>Armored
+            Shell</em> (+2 de Armadura física); <em>Static Discharge</em> (quem te acerta corpo a corpo leva
+          <code>1D4</code> elétrico e testa CON para não atordoar).
+        </li>
+      </ul>
+
+      <h2>Capítulo 4: Sanidade, Vício e Splicing</h2>
+      <p>Em Rapture, a loucura está ligada diretamente ao uso de ADAM. <strong>Cada Plasmid adquirido reduz sua Sanidade Máxima em 5 pontos</strong> e <strong>cada Tônico reduz em 2 pontos</strong> (além do teste <code>1 / 1D6</code> ao instalar um Plasmid).</p>
+      <p><strong>Abstinência (Fissura):</strong> Quem tem <strong>3 ou mais modificações</strong> (Plasmids + Tônicos) ou está com a <strong>Sanidade abaixo da metade</strong> entra em crise de abstinência se passar <strong>12 horas sem injetar EVE ou ADAM</strong>: sofre <code>1 Dado de Penalidade</code> em <strong>todos os testes</strong>, perde <code>1D4</code> de Sanidade por dia sem se injetar e precisa testar <strong>POD</strong> para não tentar roubar/tomar à força qualquer <em>EVE Hypo</em> que vir.</p>
+      <p>Ao entrar em <strong>Loucura Temporária</strong> com ADAM no corpo, role <code>1D4</code>: <strong>(1)</strong> Obsessão por ADAM; <strong>(2)</strong> Simetria de Steinman (ataca quem considera "imperfeito"); <strong>(3)</strong> Alucinação Auditiva com Ryan/Atlas; <strong>(4)</strong> Fúria Splicer (ataca o mais próximo com Plasmid). Se a Sanidade chegar a <strong>0</strong>, você vira um Splicer.</p>
+
+      <h2>Capítulo 5: Armas, Munições e Upgrades</h2>
+
+      <div class="pulp-box">
+        <div class="pulp-box-title">Chave Inglesa (Wrench)</div>
+        <p><strong>Perícia:</strong> Briga &nbsp;|&nbsp; <strong>Dano:</strong> <code>1D6 + Bônus de Dano</code>
+          &nbsp;|&nbsp; <strong>Alcance:</strong> Corpo a corpo</p>
+        <p style="margin-bottom:0;">A ferramenta icônica de Rapture. Silenciosa, indestrutível e devastadora quando
+          combinada com <em>Electro Bolt</em> ou <em>Winter Blast</em> (alvos congelados sofrem <code>+1D6</code> de
+          dano) e com o Tônico <em>Wrench Jockey</em> (<code>+1D4</code>).</p>
+      </div>
+
+      <div class="pulp-box">
+        <div class="pulp-box-title">Revólver .38</div>
+        <p><strong>Perícia:</strong> Armas de Fogo (Curta) &nbsp;|&nbsp; <strong>Dano:</strong> <code>1D10</code>
+          &nbsp;|&nbsp; <strong>Alcance:</strong> 15m &nbsp;|&nbsp; <strong>Pente:</strong> 6</p>
+        <p>Confiável e fácil de esconder. Permite 1 tiro normal ou até 3 tiros rápidos na mesma rodada (com
+          <code>1 Dado de Penalidade</code>). Aceita munição <em>Antipessoal</em> e <em>Perfurante</em>.
+        </p>
+        <p style="margin-bottom:0;"><strong>Upgrades (Power to the People):</strong> <em>Cano Reforçado</em>
+          (<code>+2</code> de dano) | <em>Tambor Estendido</em> (Pente sobe para <strong>12</strong> e recarga rápida).
+        </p>
+      </div>
+
+      <div class="pulp-box">
+        <div class="pulp-box-title">Escopeta (Shotgun)</div>
+        <p><strong>Perícia:</strong> Armas de Fogo (Longa) &nbsp;|&nbsp; <strong>Dano:</strong>
+          <code>4D6 / 2D6 / 1D6</code> &nbsp;|&nbsp; <strong>Alcance:</strong> 10 / 20 / 50m &nbsp;|&nbsp;
+          <strong>Pente:</strong> 4
+        </p>
+        <p>Brutal a curta distância. Pode disparar 2 cartuchos de uma vez (empurra o alvo para trás se falhar em
+          <strong>FOR</strong>). Aceita <em>Chumbo Elétrico</em> (<code>3D6</code> + atordoamento).
+        </p>
+        <p style="margin-bottom:0;"><strong>Upgrades (Power to the People):</strong> <em>Câmara Dupla</em>
+          (<code>+1D6</code> de dano a curta distância) | <em>Sistema de Bombeamento</em> (Pente sobe para
+          <strong>8</strong>).
+        </p>
+      </div>
+
+      <div class="pulp-box">
+        <div class="pulp-box-title">Metralhadora Tommy (.45)</div>
+        <p><strong>Perícia:</strong> Armas de Fogo (Automática) &nbsp;|&nbsp; <strong>Dano:</strong> <code>1D10+2</code>
+          &nbsp;|&nbsp; <strong>Alcance:</strong> 20m &nbsp;|&nbsp; <strong>Pente:</strong> 30</p>
+        <p>Dispara tiro único ou rajadas (regras padrão de fogo automático de CoC 7e). Excelente para conter grupos de
+          Splicers, mas consome munição rápido.</p>
+        <p style="margin-bottom:0;"><strong>Upgrades (Power to the People):</strong> <em>Estabilizador de Recuo</em>
+          (remove <code>1 Dado de Penalidade</code> em rajadas) | <em>Cano Pesado</em> (<code>+2</code> de dano por
+          projétil).</p>
+      </div>
+
+      <div class="pulp-box">
+        <div class="pulp-box-title">Besta (Crossbow) &amp; Lançador de Granadas</div>
+        <p><strong>Besta (Armas de Fogo — Longa | 25m | Pente 1):</strong> Causa <code>1D8+2</code> de dano silencioso;
+          virotes podem ser recuperados. Aceita <em>Virote Incendiário</em> (<code>+1D4</code> fogo/rodada por até 3
+          rodadas).<br>
+          <em>Upgrades:</em> <em>Arco Reforçado</em> (<code>+1D4</code> de dano) | <em>Trilho Silencioso</em> (virotes
+          nunca quebram ao acertar).
+        </p>
+        <p style="margin-bottom:0;"><strong>Lançador de Granadas (Armas de Fogo — Pesada | 30m | Pente 4):</strong>
+          Causa <code>4D6</code> de dano em área de 3m (alvo pode se jogar para cobertura).<br>
+          <em>Upgrades:</em> <em>Escudo Térmico</em> (imune ao dano da própria explosão à queima-roupa) | <em>Carga
+            Pesada</em> (<code>+1D6</code> de dano em área).
+        </p>
+      </div>
+
+      <h3>Estações Power to the People</h3>
+      <p>Máquinas raras espalhadas por áreas industriais e de segurança. Cada máquina permite instalar <strong>1 upgrade
+          específico</strong> na arma escolhida (uso único por estação; exige peças ou pagamento em dinheiro/ADAM
+        conforme o Guardião).</p>
+
+      <h3>Munições Especiais</h3>
+      <ul>
+        <li><strong>Antipessoal:</strong> <code>+1D4</code> de dano contra humanos e Splicers sem armadura pesada.</li>
+        <li><strong>Perfurante:</strong> Ignora até <strong>4 pontos de Armadura</strong> (essencial contra <em>Big
+            Daddies</em> e Bots).</li>
+        <li><strong>Chumbo Elétrico (Escopeta):</strong> Causa <code>3D6</code> de dano + atordoamento por 1 rodada
+          (teste de <strong>CON</strong> para resistir).</li>
+      </ul>
+    </div>
+  </div>
+
+</body>
+
+</html>

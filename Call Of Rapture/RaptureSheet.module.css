@@ -31,10 +31,10 @@
   overflow-x: hidden;
 }
 
-/* Art Deco Stepped Diamond Background Lattice */
+/* Art Deco Stepped Diamond Background Lattice (absolute avoids full-viewport scroll repaint) */
 .raptureRoot::before {
   content: "";
-  position: fixed;
+  position: absolute;
   inset: 0;
   background-image:
     linear-gradient(rgba(201, 162, 77, 0.04) 1px, transparent 1px),
@@ -709,6 +709,8 @@
   justify-content: space-between;
   align-items: center;
   gap: 10px;
+  content-visibility: auto;
+  contain-intrinsic-size: 56px;
 }
 
 .skillRowDecoArch {
@@ -748,8 +750,7 @@
 .modalBackdrop {
   position: fixed;
   inset: 0;
-  background: rgba(1, 7, 10, 0.84);
-  backdrop-filter: blur(3px);
+  background: rgba(1, 7, 10, 0.88);
   z-index: 9999;
   display: flex;
   align-items: center;

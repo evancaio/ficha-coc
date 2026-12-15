@@ -89,11 +89,21 @@ export default function HomeCampaignHub({ serverCharacters }: { serverCharacters
                         </div>
                     </header>
 
-                    <div className={hubStyles.raptureActions}>
+                    <div className={hubStyles.raptureActions} style={{ gap: '14px', flexWrap: 'wrap' }}>
                         <Link href="/character/new?campaign=rapture" className={hubStyles.bathysphereBtn}>
                             <Sparkles size={17} color="#00e5ff" />
                             <span>+ Embarcar na Batisfera (Novo Cidadão de Rapture)</span>
                         </Link>
+                        <a
+                            href="/rapture-pulp-jogadores.html"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={hubStyles.bathysphereBtn}
+                            style={{ background: 'linear-gradient(135deg, #2b210d 0%, #171105 100%)', borderColor: '#c9a24d', color: '#f4d98c' }}
+                        >
+                            <FileText size={16} color="#f4d98c" />
+                            <span>Guia do Jogador (Suplemento)</span>
+                        </a>
                     </div>
 
                     <div className={hubStyles.raptureContainer}>
